@@ -217,6 +217,62 @@
     <span id="toastText"></span>
   </div>
 
+  <!-- Full-Screen Auth Gate (Players Only — Coaches via ?coach_link= bypass this) -->
+  <div id="authGateScreen" class="hidden fixed inset-0 z-50 court-gradient flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8 text-slate-900">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-2xl tennis-lime flex items-center justify-center shadow-sm">
+          <i data-lucide="circle-dot" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">CourtCue</h1>
+          <p class="text-xs text-slate-500 mt-1">Tennis Focus Notes &amp; Zero-Signup Coach Link</p>
+        </div>
+      </div>
+
+      <div class="inline-flex w-full bg-slate-100 p-1 rounded-xl mb-5" role="tablist">
+        <button id="authTabSignIn" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all">Sign In</button>
+        <button id="authTabSignUp" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all">Create Account</button>
+      </div>
+
+      <div id="authMessageBox" class="hidden mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border"></div>
+
+      <button id="authGoogleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-2.5 transition-colors shadow-sm">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
+        <span class="flex-1 h-px bg-slate-200"></span>
+        <span>or email</span>
+        <span class="flex-1 h-px bg-slate-200"></span>
+      </div>
+
+      <form id="authEmailForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="authEmailInput">Email</label>
+          <input id="authEmailInput" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="authPasswordInput">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0B3D2E] hover:bg-emerald-900 text-white font-bold text-sm transition-colors shadow-sm">
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 text-center mt-5 leading-relaxed">
+        Coaches don&rsquo;t need an account — they can open your private Coach Magic Link directly.
+      </p>
+    </div>
+  </div>
+
   <!-- Top Navigation Header -->
   <header class="court-gradient text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -548,6 +604,17 @@
               <span data-i18n="accPersonalTitle">Personal Info</span>
             </h3>
             <p data-i18n="accPersonalDesc" class="text-xs text-slate-500 mb-4">Basic profile details shown on your home screen and shared coach view.</p>
+            <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signed-in Account</p>
+                <p id="accAuthEmailLabel" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Not signed in</p>
+              </div>
+              <button id="signOutBtn" type="button" class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 hover:border-rose-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+
             <div class="mb-5 p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -2444,7 +2511,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       syncGoogleConnectionState();
       saveState();
       renderAll();
-      showToast(state.langMode === 'en' ? 'Disconnected from Google' : 'Googleアカウントの連携を解除しました');
+      showToast('Signed out');
     }
 
     async function fetchRealGoogleCalendarEvents() {
@@ -2509,6 +2576,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
         supaClient.auth.onAuthStateChange((_event, session) => {
           currentSupaSession = session;
           syncGoogleConnectionState();
+          updateAuthGateUI();
           renderAll();
         });
       } catch (e) {}
@@ -2730,9 +2798,189 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       });
     }
 
+
+    // ==================== PLAYER AUTH GATE (GOOGLE + EMAIL/PASSWORD) ====================
+    let authFormMode = 'signin'; // 'signin' | 'signup'
+
+    function showAuthMessage(msg, type) {
+      const box = document.getElementById('authMessageBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = msg;
+      box.className = type === 'success'
+        ? 'mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800'
+        : 'mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-700';
+      box.classList.remove('hidden');
+    }
+
+    function setAuthFormMode(mode) {
+      authFormMode = mode === 'signup' ? 'signup' : 'signin';
+      const inBtn = document.getElementById('authTabSignIn');
+      const upBtn = document.getElementById('authTabSignUp');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const pwdEl = document.getElementById('authPasswordInput');
+      if (inBtn && upBtn) {
+        inBtn.className = authFormMode === 'signin'
+          ? 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all'
+          : 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        upBtn.className = authFormMode === 'signup'
+          ? 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all'
+          : 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+      }
+      if (submitBtn) submitBtn.textContent = authFormMode === 'signup' ? 'Create Account' : 'Sign In';
+      if (pwdEl) pwdEl.setAttribute('autocomplete', authFormMode === 'signup' ? 'new-password' : 'current-password');
+      showAuthMessage('');
+    }
+
+    function updateAuthGateUI() {
+      const gate = document.getElementById('authGateScreen');
+      const emailLbl = document.getElementById('accAuthEmailLabel');
+      const isCoachAccess = Boolean(state.coachLinkLocked);
+      const isLoggedIn = Boolean(currentSupaSession && currentSupaSession.user);
+
+      if (emailLbl) {
+        emailLbl.textContent = isLoggedIn
+          ? (currentSupaSession.user.email || 'Signed-in Player')
+          : 'Not signed in';
+      }
+      if (!gate) return;
+      // Coaches accessing via ?coach_link= ALWAYS bypass login gate
+      if (isCoachAccess || isLoggedIn || !supaClient) {
+        gate.classList.add('hidden');
+      } else {
+        gate.classList.remove('hidden');
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+    }
+
+    function generateUniqueCoachToken() {
+      const rand = Math.random().toString(36).slice(2, 8);
+      const ts = Date.now().toString(36).slice(-4);
+      return `cc-${ts}-${rand}`;
+    }
+
+    async function loadMyNotebookFromSupabase() {
+      if (!supaClient || !currentSupaSession || !currentSupaSession.user || state.coachLinkLocked) return false;
+      try {
+        const { data, error } = await supaClient.rpc('get_my_courtcue_notebook');
+        if (error) {
+          console.error('get_my_courtcue_notebook error:', error);
+          return false;
+        }
+        if (data && data.payload) {
+          if (data.coach_link_token) state.coachLinkToken = data.coach_link_token;
+          applyCloudPayload(data.payload);
+          lastCloudUpdatedAt = data.updated_at || null;
+          saveState(true);
+          renderAll();
+          updateCloudSyncBadge('synced');
+          return true;
+        } else {
+          // Brand-new account: create a fresh unique coach link token and save their initial notebook
+          state.coachLinkToken = generateUniqueCoachToken();
+          const student = getPlayerStudent();
+          if (currentSupaSession.user.user_metadata && currentSupaSession.user.user_metadata.full_name) {
+            student.name = currentSupaSession.user.user_metadata.full_name;
+          } else if (currentSupaSession.user.email) {
+            student.name = currentSupaSession.user.email.split('@')[0];
+          }
+          saveState(true);
+          await pushStateToSupabase();
+          renderAll();
+          return true;
+        }
+      } catch (e) {
+        console.error('loadMyNotebookFromSupabase exception:', e);
+        return false;
+      }
+    }
+
+    const authTabSignInEl = document.getElementById('authTabSignIn');
+    const authTabSignUpEl = document.getElementById('authTabSignUp');
+    if (authTabSignInEl) authTabSignInEl.addEventListener('click', () => setAuthFormMode('signin'));
+    if (authTabSignUpEl) authTabSignUpEl.addEventListener('click', () => setAuthFormMode('signup'));
+
+    const authGoogleBtnEl = document.getElementById('authGoogleBtn');
+    if (authGoogleBtnEl) {
+      authGoogleBtnEl.addEventListener('click', async () => {
+        showAuthMessage('');
+        await handleGoogleLogin();
+      });
+    }
+
+    const authEmailFormEl = document.getElementById('authEmailForm');
+    if (authEmailFormEl) {
+      authEmailFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supaClient) initSupabaseClient();
+        if (!supaClient) {
+          showAuthMessage('Supabase connection is not configured yet.', 'error');
+          return;
+        }
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+        const submitBtn = document.getElementById('authSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+        showAuthMessage('');
+        try {
+          if (authFormMode === 'signup') {
+            const { data, error } = await supaClient.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: window.location.origin + window.location.pathname }
+            });
+            if (error) {
+              showAuthMessage(error.message, 'error');
+            } else if (data && data.session) {
+              currentSupaSession = data.session;
+              syncGoogleConnectionState();
+              updateAuthGateUI();
+              await loadMyNotebookFromSupabase();
+              startCloudSyncPolling();
+              showToast('Account created & signed in');
+            } else {
+              showAuthMessage('Check your email to confirm your account, then sign in.', 'success');
+            }
+          } else {
+            const { data, error } = await supaClient.auth.signInWithPassword({ email, password });
+            if (error) {
+              showAuthMessage(error.message, 'error');
+            } else if (data && data.session) {
+              currentSupaSession = data.session;
+              syncGoogleConnectionState();
+              updateAuthGateUI();
+              await loadMyNotebookFromSupabase();
+              startCloudSyncPolling();
+              showToast('Signed in successfully');
+            }
+          }
+        } catch (err) {
+          showAuthMessage(err.message || 'Authentication failed', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    const signOutBtnEl = document.getElementById('signOutBtn');
+    if (signOutBtnEl) {
+      signOutBtnEl.addEventListener('click', async () => {
+        await handleGoogleLogout();
+        updateAuthGateUI();
+      });
+    }
+
     renderAll();
-    checkSupabaseSessionOnLoad().then(() => {
-      pullStateFromSupabase({ initial: true, manual: false });
+    checkSupabaseSessionOnLoad().then(async () => {
+      updateAuthGateUI();
+      if (state.coachLinkLocked) {
+        await pullStateFromSupabase({ initial: true, manual: false });
+      } else if (currentSupaSession && currentSupaSession.user) {
+        await loadMyNotebookFromSupabase();
+      }
       startCloudSyncPolling();
     });
   </script>

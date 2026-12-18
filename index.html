@@ -270,6 +270,7 @@
       <p class="text-[11px] text-slate-400 text-center mt-5 leading-relaxed">
         Coaches don&rsquo;t need an account — they can open your private Coach Magic Link directly.
       </p>
+      <button id="previewBypassAuthBtn" type="button" class="w-full mt-3 text-[11px] font-semibold text-emerald-700 hover:underline">Preview app without signing in (Canvas demo)</button>
     </div>
   </div>
 
@@ -2000,7 +2001,9 @@
       if (!deleted) return;
       student.sessions = student.sessions.filter(sess => sess.cues.length > 0);
       saveState();
-      renderAll();
+      const pBypass = document.getElementById('previewBypassAuthBtn');
+    if (pBypass) pBypass.addEventListener('click', () => { window._canvasPreviewBypass = true; updateAuthGateUI(); });
+    renderAll();
       showToast('Memo deleted');
     });
 
@@ -2788,6 +2791,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
 
 
     // ==================== PLAYER AUTH GATE (GOOGLE + EMAIL/PASSWORD) ====================
+    window._canvasPreviewBypass = true;
     let authFormMode = 'signin'; // 'signin' | 'signup'
 
     function showAuthMessage(msg, type) {
@@ -2836,7 +2840,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       }
       if (!gate) return;
       // Coaches accessing via ?coach_link= ALWAYS bypass login gate
-      if (isCoachAccess || isLoggedIn || !supaClient) {
+      if (isCoachAccess || isLoggedIn || window._canvasPreviewBypass) {
         gate.classList.add('hidden');
       } else {
         gate.classList.remove('hidden');
@@ -2956,6 +2960,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     const signOutBtnEl = document.getElementById('signOutBtn');
     if (signOutBtnEl) {
       signOutBtnEl.addEventListener('click', async () => {
+        window._canvasPreviewBypass = false;
         await handleGoogleLogout();
         updateAuthGateUI();
       });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,7 +29,7 @@
       --text-main: #0F1F1A;
     }
     body {
-      font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
       transition: background-color 0.2s ease, color 0.2s ease;
@@ -200,7 +200,7 @@
           <textarea id="coachEditJaInput" rows="2" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1" for="coachEditEnInput">English (Optional / Auto-translated if blank)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="coachEditEnInput">Display Text (Optional)</label>
           <textarea id="coachEditEnInput" rows="2" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
         </div>
       </div>
@@ -270,7 +270,6 @@
       <p class="text-[11px] text-slate-400 text-center mt-5 leading-relaxed">
         Coaches don&rsquo;t need an account — they can open your private Coach Magic Link directly.
       </p>
-      <button id="previewBypassAuthBtn" type="button" class="w-full mt-3 text-[11px] font-semibold text-emerald-700 hover:underline">Preview app without signing in (Canvas demo)</button>
     </div>
   </div>
 
@@ -416,16 +415,16 @@
                 <div>
                   <label data-i18n="evTypeLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventTypeSelect">Type</label>
                   <select id="eventTypeSelect" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                    <option value="練習">Practice</option>
-                    <option value="試合">Match</option>
+                    <option value="Practice">Practice</option>
+                    <option value="Match">Match</option>
                   </select>
                 </div>
                 <div>
                   <label data-i18n="evLeadLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventLeadSelect">Alert Timing</label>
                   <select id="eventLeadSelect" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                    <option value="開始30分前">30 min before</option>
+                    <option value="30m before">30 min before</option>
                     <option value="2h before" selected>2 hrs before</option>
-                    <option value="前日21:00">Day before 21:00</option>
+                    <option value="Night before 21:00">Day before 21:00</option>
                   </select>
                 </div>
                 <div class="sm:col-span-2">
@@ -490,12 +489,12 @@
               <div class="sm:col-span-4">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="playerNoteCategorySelect">Category</label>
                 <select id="playerNoteCategorySelect" class="w-full text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                  <option value="フォアハンド">Forehand</option>
-                  <option value="バックハンド">Backhand</option>
-                  <option value="スライス">Slice</option>
-                  <option value="ボレー">Volley</option>
-                  <option value="サーブ">Serve</option>
-                  <option value="その他">Other</option>
+                  <option value="Forehand">Forehand</option>
+                  <option value="Backhand">Backhand</option>
+                  <option value="Slice">Slice</option>
+                  <option value="Volley">Volley</option>
+                  <option value="Serve">Serve</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
               <div class="sm:col-span-8">
@@ -730,148 +729,148 @@
     const UI_I18N = {
       headerSubtitle: {
         ja: 'Coach Feedback × Calendar Pre-Session Reminders',
-        bilingual: 'コーチFB × カレンダー連動 / Coach FB × Calendar Pre-Session Reminders',
+        bilingual: '',
         en: 'Coach Feedback × Calendar Pre-Session Reminders'
       },
-      modePlayer: { ja: 'ホーム（テニスノート）', en: 'Home' },
-      modeCoach: { ja: 'コーチ共有リンク画面', en: 'Coach Link View' },
-      btnCoachMagicLink: { ja: 'コーチ用リンク作成', en: 'Coach Magic Link' },
-      coachFbSectionTitle: { ja: 'コーチからのフィードバック（登録不要・赤字表示）', en: 'Coach Feedback (No Signup — Highlighted in Red)' },
+      modePlayer: { ja: '', en: 'Home' },
+      modeCoach: { ja: '', en: 'Coach Link View' },
+      btnCoachMagicLink: { ja: '', en: 'Coach Magic Link' },
+      coachFbSectionTitle: { ja: '', en: 'Coach Feedback (No Signup — Highlighted in Red)' },
       coachFbSectionDesc: { ja: 'Coaches can enter feedback directly via the Magic Link. Comments appear highlighted in red above.', en: 'Coaches can enter feedback directly via the Magic Link. Comments appear highlighted in red in the focus list above.' },
-      btnCoachFbSample: { ja: 'Coach Comment例', en: 'Sample Feedback' },
-      coachFbEnTitle: { ja: '英語翻訳プレビュー（編集可）', en: 'English Translation Preview (Editable)' },
-      coachFbAutoPin: { ja: '次回カレンダー通知にも自動で追加', en: 'Auto-pin to next calendar reminder' },
-      btnAddCoachFb: { ja: 'Coach Commentを追加', en: 'Add Coach Feedback' },
-      recentCoachFbLabel: { ja: '最近のCoach Comment', en: 'Recent Coach Comments' },
-      modeAccount: { ja: 'アカウント設定', en: 'Account' },
-      accRolePlayerShort: { ja: 'プレイヤーID', en: 'Player ID' },
-      accRoleCoachShort: { ja: 'コーチID', en: 'Coach ID' },
-      accTypeHeading: { ja: '利用アカウント種別（権限切替）', en: 'Active Account Type (Permissions)' },
-      accTypePlayerTitle: { ja: 'プレイヤー用アカウント', en: 'Player Account' },
-      accTypePlayerDesc: { ja: 'プレイヤー画面：編集可 ／ コーチ画面：参照のみ', en: 'Player View: Editable / Coach View: Read-only' },
-      accTypeCoachTitle: { ja: 'コーチ用アカウント', en: 'Coach Account' },
-      accTypeCoachDesc: { ja: 'コーチ・プレイヤー両画面を編集可（プレイヤー画面の編集は赤字表示）', en: 'Both views editable (edits on Player View highlighted in red)' },
-      accHeading: { ja: 'アカウント設定', en: 'Account Information Settings' },
-      accSubtitle: { ja: '個人情報・外部アカウント連携・表示デザイン（グランドスラムテーマ）を管理します', en: 'Manage your personal profile, external calendar connections, and Grand Slam display theme' },
-      accNavPersonal: { ja: '個人情報', en: 'Personal Information' },
-      accNavExternal: { ja: '外部アカウント連携', en: 'External Account Connection' },
-      accNavDesign: { ja: 'デザイン', en: 'Design' },
-      accPersonalTitle: { ja: '個人情報', en: 'Personal Information' },
+      btnCoachFbSample: { ja: '', en: 'Sample Feedback' },
+      coachFbEnTitle: { ja: '', en: 'English Translation Preview (Editable)' },
+      coachFbAutoPin: { ja: '', en: 'Auto-pin to next calendar reminder' },
+      btnAddCoachFb: { ja: '', en: 'Add Coach Feedback' },
+      recentCoachFbLabel: { ja: '', en: 'Recent Coach Comments' },
+      modeAccount: { ja: '', en: 'Account' },
+      accRolePlayerShort: { ja: '', en: 'Player ID' },
+      accRoleCoachShort: { ja: '', en: 'Coach ID' },
+      accTypeHeading: { ja: '', en: 'Active Account Type (Permissions)' },
+      accTypePlayerTitle: { ja: '', en: 'Player Account' },
+      accTypePlayerDesc: { ja: '', en: 'Player View: Editable / Coach View: Read-only' },
+      accTypeCoachTitle: { ja: '', en: 'Coach Account' },
+      accTypeCoachDesc: { ja: '', en: 'Both views editable (edits on Player View highlighted in red)' },
+      accHeading: { ja: '', en: 'Account Information Settings' },
+      accSubtitle: { ja: '', en: 'Manage your personal profile, external calendar connections, and Grand Slam display theme' },
+      accNavPersonal: { ja: '', en: 'Personal Information' },
+      accNavExternal: { ja: '', en: 'External Account Connection' },
+      accNavDesign: { ja: '', en: 'Design' },
+      accPersonalTitle: { ja: '', en: 'Personal Information' },
       accPersonalDesc: { ja: 'Basic profile details shown on your home screen and shared coach view.', en: 'Profile details shown on your Player View and shared with coaches' },
-      accNameLabel: { ja: '名前', en: 'Name' },
-      accLevelLabel: { ja: 'テニスレベル', en: 'Level of Tennis' },
-      accGoalLabel: { ja: '目標（ゴール）', en: 'Goal' },
-      accSaveBtn: { ja: '変更を保存', en: 'Save Changes' },
-      accExternalTitle: { ja: '外部アカウント連携', en: 'External Account Connection' },
+      accNameLabel: { ja: '', en: 'Name' },
+      accLevelLabel: { ja: '', en: 'Level of Tennis' },
+      accGoalLabel: { ja: '', en: 'Goal' },
+      accSaveBtn: { ja: '', en: 'Save Changes' },
+      accExternalTitle: { ja: '', en: 'External Account Connection' },
       accExternalDesc: { ja: 'Connect external accounts to sync tennis calendar events and notes.', en: 'Connect external accounts to sync tennis calendar events and notes' },
-      accDisplayTitle: { ja: 'ディスプレイ表示モード', en: 'Display Selection' },
+      accDisplayTitle: { ja: '', en: 'Display Selection' },
       accDisplayDesc: { ja: 'Switch between light mode for outdoor courts and dark mode for evening review.', en: 'Switch between Light mode for bright courts and Dark mode for evening review' },
-      displayLightLabel: { ja: 'ライトモード', en: 'Light Display' },
-      displayLightDesc: { ja: '日中・屋外コート向け', en: 'Bright & crisp for courtside' },
-      displayDarkLabel: { ja: 'ダークモード', en: 'Dark Display' },
-      displayDarkDesc: { ja: '夜間の振り返り向け', en: 'Easy on the eyes at night' },
-      accThemeTitle: { ja: 'グランドスラム テーマカラー', en: 'Grand Slam Theme Color' },
+      displayLightLabel: { ja: '', en: 'Light Display' },
+      displayLightDesc: { ja: '', en: 'Bright & crisp for courtside' },
+      displayDarkLabel: { ja: '', en: 'Dark Display' },
+      displayDarkDesc: { ja: '', en: 'Easy on the eyes at night' },
+      accThemeTitle: { ja: '', en: 'Grand Slam Theme Color' },
       accThemeDesc: { ja: 'Apply a color palette inspired by the four Grand Slam tournaments.', en: 'Choose a color theme inspired by the four Grand Slam tournaments' },
       sourceImported: {
-        ja: 'Google Keep「テニスノート（2026/12/14）」から7項目を取込済み',
-        bilingual: 'Google Keep「テニスノート（2026/12/14）」7項目取込済 / 7 cues imported from Keep Note (2026/12/14)',
+        ja: '',
+        bilingual: '',
         en: 'Imported 7 cues from Google Keep "Tennis Note (2026/12/14)"'
       },
-      btnShareEn: { ja: '英語でコーチに共有', bilingual: '英語で共有 / Share EN', en: 'Share EN to Coach' },
-      btnTestPush: { ja: '練習前通知をテスト表示', bilingual: '通知テスト / Test Alert', en: 'Test Pre-Session Alert' },
+      btnShareEn: { ja: '', bilingual: '', en: 'Share EN to Coach' },
+      btnTestPush: { ja: '', bilingual: '', en: 'Test Pre-Session Alert' },
       reminderCardTitle: {
-        ja: '次回テニス予定の自動通知プレビュー',
-        bilingual: '次回予定の自動通知 / Next Session Alert Preview',
+        ja: '',
+        bilingual: '',
         en: 'Next Tennis Session Alert Preview'
       },
       reminderCuesHeading: {
-        ja: '通知に含まれる意識ポイント',
-        bilingual: '通知される意識ポイント / Focus Cues in Alert',
+        ja: '',
+        bilingual: '',
         en: 'Focus Cues Included in Alert'
       },
       btnPreviewNotif: {
-        ja: 'この内容でスマホ通知をプレビュー',
-        bilingual: 'スマホ通知をプレビュー / Preview Mobile Alert',
+        ja: '',
+        bilingual: '',
         en: 'Preview Mobile Notification'
       },
       calendarHeading: {
-        ja: 'カレンダー連動テニス予定',
-        bilingual: 'カレンダー連動予定 / Synced Tennis Schedule',
+        ja: '',
+        bilingual: '',
         en: 'Calendar-Synced Tennis Schedule'
       },
       calendarDesc: {
-        ja: 'サンプル予定（クリックで通知対象を切替・新規追加できます）',
-        bilingual: 'サンプル予定（タップで切替・追加可 / Sample events — tap to switch or add）',
+        ja: '',
+        bilingual: '',
         en: 'Sample schedule (tap an event to switch alert target or add your own)'
       },
-      btnAddEvent: { ja: '予定追加', bilingual: '予定追加 / Add', en: 'Add Event' },
+      btnAddEvent: { ja: '', bilingual: '', en: 'Add Event' },
       feedbackHeading: {
-        ja: '最新フィードバック＆意識リスト',
-        bilingual: '最新フィードバック＆意識リスト / Latest Feedback & Focus Cues',
+        ja: '',
+        bilingual: '',
         en: 'Latest Feedback & Focus Cues'
       },
       playerMemoHeading: {
-        ja: '練習後メモをAIで自動仕分け（プレイヤー入力）',
-        bilingual: '練習後メモAI自動仕分け / Quick Post-Practice Memo (AI Sort & Translate)',
+        ja: '',
+        bilingual: '',
         en: 'Quick Post-Practice Memo (AI Sort & Translate)'
       },
       playerMemoDesc: {
-        ja: '箇条書きや話し言葉を入れると、ショット別に自動分類して意識リストに追加します',
-        bilingual: '日本語メモをショット別に自動分類＆英訳 / Paste or dictate notes to auto-sort by shot & translate to EN',
+        ja: '',
+        bilingual: '',
         en: 'Enter quick notes in JP or EN to auto-categorize by shot and add to your focus list'
       },
       playerMemoHint: {
-        ja: '日本語で入力すると英語訳も自動生成されます',
-        bilingual: '日本語入力で英語訳も自動生成 / Auto-translates JP input to EN',
+        ja: '',
+        bilingual: '',
         en: 'Japanese input is automatically translated to English'
       },
-      btnTranslateEn: { ja: '英語に翻訳', bilingual: '英訳 / Translate', en: 'Translate to EN' },
-      btnParseAdd: { ja: 'AIで自動分類して追加', bilingual: 'AI分類＋追加 / AI Sort & Add', en: 'AI Sort & Add' },
-      coachRosterHeading: { ja: '担当生徒リスト', bilingual: '担当生徒 / Students', en: 'Student Roster' },
+      btnTranslateEn: { ja: '', bilingual: '', en: 'Translate to EN' },
+      btnParseAdd: { ja: '', bilingual: '', en: 'AI Sort & Add' },
+      coachRosterHeading: { ja: '', bilingual: '', en: 'Student Roster' },
       coachRosterHint: {
-        ja: 'タップで前回カルテを表示',
-        bilingual: 'タップで切替 / Tap to open',
+        ja: '',
+        bilingual: '',
         en: 'Tap to view last session'
       },
       coachBriefHeading: {
-        ja: 'レッスン開始5分前ブリーフ',
-        bilingual: '開始5分前ブリーフ / 5-Min Pre-Court Brief',
+        ja: '',
+        bilingual: '',
         en: '5-Min Pre-Court Brief'
       },
       coachMemoHeading: {
-        ja: 'レッスン後30秒メモ → AI自動カルテ化',
-        bilingual: '30秒メモ → AI自動カルテ化 / 30-Sec Post-Lesson AI Logger',
+        ja: '',
+        bilingual: '',
         en: '30-Sec Post-Lesson Note → AI Session Log'
       },
-      btnCoachSample: { ja: '30秒音声メモ例を入力', bilingual: 'メモ例 / Sample Note', en: 'Load Sample Voice Note' },
+      btnCoachSample: { ja: '', bilingual: '', en: 'Load Sample Voice Note' },
       coachDrillLabel: {
-        ja: '今回実施した練習メニュー（任意・空欄でもAIが本文から抽出）',
-        bilingual: '実施メニュー / Drills Covered (optional — AI extracts if blank)',
+        ja: '',
+        bilingual: '',
         en: 'Drills Covered (optional — AI extracts automatically if left blank)'
       },
       coachRawLabel: {
-        ja: 'コーチの話し言葉メモ（日本語で入れても自動で英語訳を作成します）',
-        bilingual: 'コーチメモ（日英対応） / Coach Voice or Quick Notes (JP auto-translates to EN)',
+        ja: '',
+        bilingual: '',
         en: 'Coach Quick / Voice Notes (Japanese input auto-translates to English)'
       },
       coachAutoPinLabel: {
-        ja: '抽出した重点ポイントを生徒の次回カレンダー通知に自動反映',
-        bilingual: '重点ポイントを生徒の次回通知に自動反映 / Auto-pin top cues to student calendar reminder',
+        ja: '',
+        bilingual: '',
         en: 'Auto-pin extracted focus cues to student’s next calendar reminder'
       },
       btnCoachSave: {
-        ja: 'AIで構造化してカルテ保存',
-        bilingual: 'AI構造化＆保存 / AI Structure & Save',
+        ja: '',
+        bilingual: '',
         en: 'AI Structure & Save Log'
       },
       coachHistoryHeading: {
-        ja: '過去の練習メニュー＆フィードバック履歴',
-        bilingual: '過去の練習＆FB履歴 / Session & Feedback History',
+        ja: '',
+        bilingual: '',
         en: 'Past Drills & Feedback History'
       },
       coachHistoryDesc: {
-        ja: '★をONにした項目は、生徒の「次回テニス予定前リマインダー」に即時同期されます',
-        bilingual: '★ONの項目が生徒の次回通知に同期 / Starred items sync live to the student’s next pre-session alert',
+        ja: '',
+        bilingual: '',
         en: 'Starred (★) items sync immediately to the student’s next calendar reminder'
       },
       pushBrandLabel: {
@@ -884,41 +883,25 @@
         bilingual: 'On-court focus cues today / Today’s On-Court Focus',
         en: 'Today’s On-Court Focus'
       },
-      evTitleLabel: { ja: '予定タイトル', bilingual: '予定タイトル / Event Title', en: 'Event Title' },
-      evDateLabel: { ja: '日付', bilingual: '日付 / Date', en: 'Date' },
-      evTimeLabel: { ja: '開始時刻', bilingual: '開始時刻 / Start Time', en: 'Start Time' },
-      evTypeLabel: { ja: '種別', bilingual: '種別 / Type', en: 'Session Type' },
-      evLeadLabel: { ja: '通知タイミング', bilingual: '通知タイミング / Alert Timing', en: 'Reminder Timing' },
-      evLocLabel: { ja: 'コート・場所', bilingual: 'コート・場所 / Court Location', en: 'Court / Location' },
+      evTitleLabel: { ja: '', bilingual: '', en: 'Event Title' },
+      evDateLabel: { ja: '', bilingual: '', en: 'Date' },
+      evTimeLabel: { ja: '', bilingual: '', en: 'Start Time' },
+      evTypeLabel: { ja: '', bilingual: '', en: 'Session Type' },
+      evLeadLabel: { ja: '', bilingual: '', en: 'Reminder Timing' },
+      evLocLabel: { ja: '', bilingual: '', en: 'Court / Location' },
       playerEnPreviewTitle: {
-        ja: '英語翻訳プレビュー（編集してそのまま登録できます）',
-        bilingual: '英語翻訳プレビュー / English Translation Preview (editable)',
+        ja: '',
+        bilingual: '',
         en: 'English Translation Preview (editable before saving)'
       },
       coachEnPreviewTitle: {
-        ja: '英語翻訳プレビュー（生徒への英語共有・日英併記に使用）',
-        bilingual: '英語翻訳プレビュー / English Translation Preview (for sharing & bilingual view)',
+        ja: '',
+        bilingual: '',
         en: 'English Translation Preview (used for bilingual view & sharing)'
       }
     };
 
-    const META_TRANSLATIONS = {
-      '練習': 'Practice',
-      '試合': 'Match',
-      '開始30分前': '30m before',
-      '2h before': '2h before',
-      '前日21:00': 'Night before 21:00',
-      'プライベートレッスン（90分）': 'Private Lesson (90 min)',
-      'シンガポール ラダー試合': 'Singapore Ladder Match',
-      'グループ練習（ダブルス形式）': 'Group Practice (Doubles)',
-      'Singapore Court（サンプル予定）': 'Singapore Court (Sample)',
-      'Kallang Tennis Hub（サンプル予定）': 'Kallang Tennis Hub (Sample)',
-      'East Coast Court（デモ）': 'East Coast Court (Demo)',
-      'Google Keep「テニスノート（2026/12/14）」取込': 'Imported from Google Keep "Tennis Note (2026/12/14)"',
-      'プレイヤーメモ（AI分類・英訳付き）': 'Player Memo (AI Sorted & Translated)',
-      'コーチ30秒メモ（AI構造化・英訳付き）': 'Coach 30-Sec Memo (AI Structured & Translated)',
-      'コーチ30秒音声メモ（デモ）': 'Coach 30-Sec Voice Memo (Demo)'
-    };
+    const META_TRANSLATIONS = {};
 
     function t(key) {
       const entry = UI_I18N[key];
@@ -951,45 +934,26 @@
       const pracBtn = document.getElementById('reminderPracticeModeBtn');
       const matchBtn = document.getElementById('reminderMatchModeBtn');
       if (pracBtn && matchBtn) {
-        pracBtn.textContent = state.langMode === 'en' ? 'Practice' : (state.langMode === 'bilingual' ? '練習 / Practice' : '練習');
-        matchBtn.textContent = state.langMode === 'en' ? 'Match (TOP3)' : (state.langMode === 'bilingual' ? '試合 / Match' : '試合(TOP3)');
+        pracBtn.textContent = state.langMode === 'en' ? 'Practice' : (state.langMode === 'bilingual' ? ' / Practice' : 'Practice');
+        matchBtn.textContent = state.langMode === 'en' ? 'Match (TOP3)' : (state.langMode === 'bilingual' ? ' / Match' : '(TOP3)');
       }
       const ackBtn = document.getElementById('pushAckBtn');
       if (ackBtn) {
-        ackBtn.textContent = state.langMode === 'en' ? 'Got it → Checklist' : (state.langMode === 'bilingual' ? '了解 / Open Checklist' : 'Got it → Checklist');
+        ackBtn.textContent = state.langMode === 'en' ? 'Got it → Checklist' : (state.langMode === 'bilingual' ? ' / Open Checklist' : 'Got it → Checklist');
       }
     }
 
     const CATEGORY_STYLES = {
-      'フォアハンド': { en: 'Forehand', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-600' },
-      'サーブ': { en: 'Serve', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200', dot: 'bg-sky-600' },
-      'トップスピン': { en: 'Topspin', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-500' },
-      'バックハンド': { en: 'Backhand', bg: 'bg-indigo-50', text: 'text-indigo-800', border: 'border-indigo-200', dot: 'bg-indigo-600' },
-      'スライス': { en: 'Slice', bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200', dot: 'bg-teal-600' },
-      'ボレー': { en: 'Volley', bg: 'bg-violet-50', text: 'text-violet-800', border: 'border-violet-200', dot: 'bg-violet-600' },
-      'その他': { en: 'Other', bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200', dot: 'bg-slate-500' }
+      'Forehand': { en: 'Forehand', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-600' },
+      'Serve': { en: 'Serve', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200', dot: 'bg-sky-600' },
+      'Topspin': { en: 'Topspin', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-500' },
+      'Backhand': { en: 'Backhand', bg: 'bg-indigo-50', text: 'text-indigo-800', border: 'border-indigo-200', dot: 'bg-indigo-600' },
+      'Slice': { en: 'Slice', bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200', dot: 'bg-teal-600' },
+      'Volley': { en: 'Volley', bg: 'bg-violet-50', text: 'text-violet-800', border: 'border-violet-200', dot: 'bg-violet-600' },
+      'Other': { en: 'Other', bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200', dot: 'bg-slate-500' }
     };
 
-    const EXACT_JA_TO_EN = {
-      '腕を引くこと': 'Take the arm back early (unit turn)',
-      '腕を引いて、肘を上げる': 'Pull the arm back and lift the elbow',
-      '下がらないように気をつける': 'Avoid stepping back; hold your court position',
-      '手首をリラックスさせる': 'Keep the wrist relaxed through the swing',
-      '下から上に振り上げるようにして打つ': 'Brush low to high to generate topspin',
-      '手首が曲がらないように真っ直ぐにする': 'Keep the wrist firm and straight without breaking it',
-      '体からボールを迎えるようにして打つ': 'Step forward with your body to meet the ball',
-      'フォアハンド テイクバック＆打点位置調整': 'Forehand unit turn & contact point adjustment',
-      'トップスピン 下から上へのスイング軌道練習': 'Topspin low-to-high swing path drill',
-      'ボレー 手首固定＆ボディステップ': 'Volley firm wrist & forward body step',
-      'サーブ リラックススイング確認': 'Serve relaxed wrist & smooth swing check',
-      'セカンドサーブはトスを頭上に上げてスピンをかける': 'Toss above the head on second serve to add topspin',
-      'ネット前でスプリットステップのタイミングを早める': 'Time your split step earlier at the net',
-      'クロスラリー連続20本チャレンジ': '20-ball crosscourt rally consistency challenge',
-      'セカンドサーブ スピン練習': 'Second serve topspin drill',
-      'クロスラリー基礎': 'Crosscourt rally fundamentals',
-      'サーブ＆1球目展開': 'Serve +1 pattern drill',
-      '前衛ボレー反応ドリル': 'Net player volley reaction drill'
-    };
+    const EXACT_JA_TO_EN = {};
 
     function isMostlyEnglish(text) {
       const ascii = (text.match(/[A-Za-z]/g) || []).length;
@@ -998,95 +962,13 @@
     }
 
     function translateTennisJaToEn(rawLine) {
-      const text = (rawLine || '').trim();
-      if (!text) return '';
-      if (isMostlyEnglish(text)) return text;
-      if (EXACT_JA_TO_EN[text]) return EXACT_JA_TO_EN[text];
-
-      const parts = [];
-      let subject = '';
-      if (/フォアハンド|フォア/.test(text)) subject = 'Forehand';
-      else if (/バックハンド|バック/.test(text)) subject = 'Backhand';
-      else if (/セカンドサーブ/.test(text)) subject = 'Second serve';
-      else if (/サーブ/.test(text)) subject = 'Serve';
-      else if (/トップスピン/.test(text)) subject = 'Topspin';
-      else if (/ボレー/.test(text)) subject = 'Volley';
-      else if (/リターン/.test(text)) subject = 'Return';
-      else if (/スマッシュ/.test(text)) subject = 'Overhead smash';
-
-      if (/肘.*上|肘を上げ/.test(text)) parts.push('lift the elbow during takeback');
-      else if (/腕を引|テイクバック|早めに.*引/.test(text)) parts.push('prepare early with a clean unit turn');
-
-      if (/下がらない|下がりすぎない|一歩前|前に出|前に踏み込|体から.*迎え/.test(text)) {
-        parts.push('step forward to meet the ball instead of backing up');
-      }
-      if (/手首.*リラックス|手首.*脱力|手首.*力み/.test(text)) {
-        parts.push('keep the wrist relaxed through contact');
-      }
-      if (/手首.*真っ直ぐ|手首.*曲がらない|面を固定|面を真っ直ぐ/.test(text)) {
-        parts.push('keep the wrist firm and racquet face stable');
-      }
-      if (/トス.*前/.test(text)) {
-        parts.push('place the ball toss slightly further in front');
-      } else if (/トス.*高|トス.*低/.test(text)) {
-        parts.push('raise the ball toss to a consistent contact height');
-      }
-      if (/下から上|振り上げ|スピン軌道/.test(text)) {
-        parts.push('brush low-to-high for heavier topspin');
-      }
-      if (/振り切/.test(text)) {
-        parts.push('commit to a full follow-through');
-      }
-      if (/打点.*詰|打点/.test(text)) {
-        parts.push('strike the ball cleanly out in front');
-      }
-      if (/スプリットステップ/.test(text)) {
-        parts.push('time an active split step before opponent contact');
-      }
-      if (/膝|低く/.test(text)) {
-        parts.push('load the legs and stay low through the shot');
-      }
-      if (/クロスラリー|ラリー/.test(text)) {
-        parts.push('maintain depth and rhythm in crosscourt rallies');
-      }
-      if (/左手/.test(text)) {
-        parts.push('use the non-dominant hand to guide the coil');
-      }
-      if (/安定/.test(text) && parts.length === 0) {
-        parts.push('focus on consistency and controlled rhythm');
-      }
-
-      if (parts.length > 0) {
-        const joined = parts.join(', and ');
-        const sentence = subject ? `${subject}: ${joined}` : joined.charAt(0).toUpperCase() + joined.slice(1);
-        return sentence.endsWith('.') ? sentence : sentence + '.';
-      }
-
-      const dict = [
-        ['フォアハンド', 'Forehand'], ['バックハンド', 'Backhand'], ['セカンドサーブ', 'Second serve'],
-        ['サーブ', 'Serve'], ['トップスピン', 'Topspin'], ['スライス', 'Slice'], ['ボレー', 'Volley'],
-        ['フットワーク', 'Footwork'], ['打点', 'contact point'], ['トス', 'toss'], ['手首', 'wrist'],
-        ['肘', 'elbow'], ['腕', 'arm'], ['肩', 'shoulder'], ['体', 'body'], ['面', 'racquet face'],
-        ['ネット', 'net'], ['クロス', 'crosscourt'], ['ストレート', 'down-the-line'],
-        ['ドリル', 'drill'], ['重点フォーム確認', 'key form check'], ['練習', 'practice'],
-        ['意識する', 'focus on'], ['意識', 'focus'], ['気をつける', 'watch out for'],
-        ['安定', 'consistency'], ['リラックス', 'relax']
-      ];
-      let out = text;
-      dict.forEach(([k, v]) => {
-        out = out.split(k).join(v + ' ');
-      });
-      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(out)) {
-        const prefix = subject ? `${subject} focus` : 'Court focus';
-        return `${prefix}: ${text} (EN draft — editable)`;
-      }
-      return out.replace(/\s+/g, ' ').trim();
+      return (rawLine || '').trim();
     }
 
     function translateBlockJaToEn(rawBlock) {
       return rawBlock
         .split(/[\n。]+/)
-        .map(s => s.replace(/^[\s•・\-\*]+/, '').trim())
+        .map(s => s.replace(/^[\s•\-\*]+/, '').trim())
         .filter(s => s.length >= 2)
         .map(line => translateTennisJaToEn(line))
         .join('\n');
@@ -1148,9 +1030,9 @@
     const GRAND_SLAM_THEMES = {
       wimbledon: {
         id: 'wimbledon',
-        nameJa: 'ウィンブルドン（グラスコート）',
+        nameJa: 'Wimbledon (Grass)',
         nameEn: 'Wimbledon (Grass)',
-        descJa: '伝統の芝グリーン × チャンピオンシップライム',
+        descJa: 'Championship Lawn Green × Optic Lime',
         descEn: 'Championship Lawn Green × Optic Lime',
         start: '#0B3D2E',
         mid: '#125842',
@@ -1161,9 +1043,9 @@
       },
       rolandgarros: {
         id: 'rolandgarros',
-        nameJa: '全仏オープン（クレーコート）',
+        nameJa: 'Roland-Garros (Clay)',
         nameEn: 'Roland-Garros (Clay)',
-        descJa: '赤土テラコッタ × クラシックネイビー',
+        descJa: 'Terre Battue Clay × Classic Navy',
         descEn: 'Terre Battue Clay × Classic Navy',
         start: '#9C3B1C',
         mid: '#B84A27',
@@ -1174,9 +1056,9 @@
       },
       usopen: {
         id: 'usopen',
-        nameJa: '全米オープン（ハードコート）',
+        nameJa: 'US Open (Hard Court)',
         nameEn: 'US Open (Hard Court)',
-        descJa: 'ニューヨーク・ロイヤルブルー × ナイトイエロー',
+        descJa: 'Flushing Meadows Royal Blue × Night Yellow',
         descEn: 'Flushing Meadows Royal Blue × Night Yellow',
         start: '#0B2F6B',
         mid: '#12499E',
@@ -1187,9 +1069,9 @@
       },
       australianopen: {
         id: 'australianopen',
-        nameJa: '全豪オープン（メルボルンブルー）',
+        nameJa: 'Australian Open (Melbourne Blue)',
         nameEn: 'Australian Open (Melbourne Blue)',
-        descJa: 'メルボルン・スカイブルー × フレッシュシアン',
+        descJa: 'Melbourne Sky Blue × Crisp Aqua',
         descEn: 'Melbourne Sky Blue × Crisp Aqua',
         start: '#005A9C',
         mid: '#0077C8',
@@ -1235,7 +1117,7 @@
           displayMode: 'light',
           grandSlamTheme: 'wimbledon'
         },
-        selectedCategory: 'すべて',
+        selectedCategory: 'All',
         reminderMode: 'practice',
         selectedEventId: 'ev-1',
         students: [
@@ -1249,42 +1131,42 @@
             events: [
               {
                 id: 'ev-1',
-                title: 'プライベートレッスン（90分）',
+                title: 'Private Lesson (90 min)',
                 date: '2026-12-17',
                 time: '19:30',
-                type: '練習',
-                location: 'Singapore Court（サンプル予定）',
+                type: 'Practice',
+                location: 'Singapore Court (Sample)',
                 leadTime: '2h before'
               },
               {
                 id: 'ev-2',
-                title: 'シンガポール ラダー試合',
+                title: 'Singapore Ladder Match',
                 date: '2026-12-20',
                 time: '09:00',
-                type: '試合',
-                location: 'Kallang Tennis Hub（サンプル予定）',
-                leadTime: '前日21:00'
+                type: 'Match',
+                location: 'Kallang Tennis Hub (Sample)',
+                leadTime: 'Night before 21:00'
               }
             ],
             sessions: [
               {
                 id: 'sess-20261214',
                 date: '2026/12/14',
-                source: 'Google Keep「テニスノート（2026/12/14）」取込',
+                source: 'Imported from Google Keep Tennis Note (2026/12/14)',
                 drills: [
-                  'フォアハンド テイクバック＆打点位置調整',
-                  'トップスピン 下から上へのスイング軌道練習',
-                  'ボレー 手首固定＆ボディステップ',
-                  'サーブ リラックススイング確認'
+                  'Forehand unit turn & contact point adjustment',
+                  'Topspin low-to-high swing path drill',
+                  'Volley firm wrist & forward body step',
+                  'Serve relaxed wrist & smooth swing check'
                 ],
                 cues: [
-                  { id: 'c1', category: 'フォアハンド', text: '腕を引くこと', en: EXACT_JA_TO_EN['腕を引くこと'], pinned: true, checked: false },
-                  { id: 'c2', category: 'フォアハンド', text: '腕を引いて、肘を上げる', en: EXACT_JA_TO_EN['腕を引いて、肘を上げる'], pinned: true, checked: false },
-                  { id: 'c3', category: 'フォアハンド', text: '下がらないように気をつける', en: EXACT_JA_TO_EN['下がらないように気をつける'], pinned: false, checked: false },
-                  { id: 'c4', category: 'サーブ', text: '手首をリラックスさせる', en: EXACT_JA_TO_EN['手首をリラックスさせる'], pinned: true, checked: false },
-                  { id: 'c5', category: 'トップスピン', text: '下から上に振り上げるようにして打つ', en: EXACT_JA_TO_EN['下から上に振り上げるようにして打つ'], pinned: false, checked: false },
-                  { id: 'c6', category: 'ボレー', text: '手首が曲がらないように真っ直ぐにする', en: EXACT_JA_TO_EN['手首が曲がらないように真っ直ぐにする'], pinned: false, checked: false },
-                  { id: 'c7', category: 'ボレー', text: '体からボールを迎えるようにして打つ', en: EXACT_JA_TO_EN['体からボールを迎えるようにして打つ'], pinned: false, checked: false }
+                  { id: 'c1', category: 'Forehand', text: 'Take the arm back early (unit turn)', en: 'Take the arm back early (unit turn)', pinned: true, checked: false },
+                  { id: 'c2', category: 'Forehand', text: 'Pull the arm back and lift the elbow', en: 'Pull the arm back and lift the elbow', pinned: true, checked: false },
+                  { id: 'c3', category: 'Forehand', text: 'Avoid stepping back; hold your court position', en: 'Avoid stepping back; hold your court position', pinned: false, checked: false },
+                  { id: 'c4', category: 'Serve', text: 'Keep the wrist relaxed through the swing', en: 'Keep the wrist relaxed through the swing', pinned: true, checked: false },
+                  { id: 'c5', category: 'Topspin', text: 'Brush low to high to generate topspin', en: 'Brush low to high to generate topspin', pinned: false, checked: false },
+                  { id: 'c6', category: 'Volley', text: 'Keep the wrist firm and straight without breaking it', en: 'Keep the wrist firm and straight without breaking it', pinned: false, checked: false },
+                  { id: 'c7', category: 'Volley', text: 'Step forward with your body to meet the ball', en: 'Step forward with your body to meet the ball', pinned: false, checked: false }
                 ]
               }
             ]
@@ -1299,11 +1181,11 @@
             events: [
               {
                 id: 'ev-k1',
-                title: 'グループ練習（ダブルス形式）',
+                title: 'Group Practice (Doubles)',
                 date: '2026-12-18',
                 time: '20:00',
-                type: '練習',
-                location: 'East Coast Court（デモ）',
+                type: 'Practice',
+                location: 'East Coast Court (Demo)',
                 leadTime: '2h before'
               }
             ],
@@ -1311,14 +1193,14 @@
               {
                 id: 'sess-k1',
                 date: '2026/12/11',
-                source: 'コーチ30秒音声メモ（デモ）',
+                source: 'Coach 30-Sec Voice Memo (Demo)',
                 drills: [
-                  'クロスラリー連続20本チャレンジ',
-                  'セカンドサーブ スピン練習'
+                  '20-ball crosscourt rally consistency challenge',
+                  'Second serve topspin drill'
                 ],
                 cues: [
-                  { id: 'kc1', category: 'サーブ', text: 'セカンドサーブはトスを頭上に上げてスピンをかける', en: EXACT_JA_TO_EN['セカンドサーブはトスを頭上に上げてスピンをかける'], pinned: true, checked: false },
-                  { id: 'kc2', category: 'ボレー', text: 'ネット前でスプリットステップのタイミングを早める', en: EXACT_JA_TO_EN['ネット前でスプリットステップのタイミングを早める'], pinned: true, checked: false }
+                  { id: 'kc1', category: 'Serve', text: 'Toss above the head on second serve to add topspin', en: 'Toss above the head on second serve to add topspin', pinned: true, checked: false },
+                  { id: 'kc2', category: 'Volley', text: 'Time your split step earlier at the net', en: 'Time your split step earlier at the net', pinned: true, checked: false }
                 ]
               }
             ]
@@ -1451,49 +1333,31 @@
     }
 
     function parseTennisMemo(rawText, autoPin, customEnBlock) {
-      const lines = rawText
-        .split(/[\n。]+/)
-        .map(s => s.replace(/^[\s•・\-\*]+/, '').trim())
+      const lines = (rawText || '')
+        .split(/[\n]+/)
+        .map(s => s.replace(/^[\s•\-\*]+/, '').trim())
         .filter(s => s.length >= 2);
-
-      const enLines = (customEnBlock || '')
-        .split(/\n+/)
-        .map(s => s.trim())
-        .filter(Boolean);
-
       const cues = [];
       const drills = [];
-      let currentCat = 'その他';
-
+      let currentCat = 'Other';
       lines.forEach((line, idx) => {
         const lower = line.toLowerCase();
-        if (/フォア|forehand/.test(lower)) currentCat = 'フォアハンド';
-        else if (/サーブ|トス|serve|toss/.test(lower)) currentCat = 'サーブ';
-        else if (/トップスピン|スピン|振り上げ|topspin|spin/.test(lower)) currentCat = 'トップスピン';
-        else if (/ボレー|ネット|volley|net/.test(lower)) currentCat = 'ボレー';
-        else if (/バック|backhand/.test(lower)) currentCat = 'その他';
-
-        if (/ドリル|ラリー|練習メニュー|球出し|形式|challenge/.test(lower) && line.length <= 36) {
-          drills.push(line);
-        }
-
-        if (/^#+\s*/.test(line)) return;
-
+        if (/forehand/.test(lower)) currentCat = 'Forehand';
+        else if (/backhand/.test(lower)) currentCat = 'Backhand';
+        else if (/slice/.test(lower)) currentCat = 'Slice';
+        else if (/serve|toss/.test(lower)) currentCat = 'Serve';
+        else if (/topspin|spin/.test(lower)) currentCat = 'Topspin';
+        else if (/volley|net/.test(lower)) currentCat = 'Volley';
+        if (/drill|rally|challenge/.test(lower) && line.length <= 48) drills.push(line);
         cues.push({
           id: 'cue-' + Date.now() + '-' + idx,
           category: currentCat,
           text: line,
-          en: enLines[idx] || translateTennisJaToEn(line),
+          en: line,
           pinned: autoPin ? idx < 3 : false,
           checked: false
         });
       });
-
-      if (drills.length === 0) {
-        const cats = [...new Set(cues.map(c => c.category))];
-        cats.forEach(cat => drills.push(`${cat} 重点フォーム確認ドリル`));
-      }
-
       return { cues, drills };
     }
 
@@ -1570,7 +1434,7 @@
       document.getElementById('playerLevelDisplay').textContent = student.level;
       const goalEl = document.getElementById('playerGoalDisplay');
       if (state.goal && state.goal.trim()) {
-        const goalPrefix = state.langMode === 'en' ? 'Goal:' : '目標：';
+        const goalPrefix = state.langMode === 'en' ? 'Goal:' : '';
         goalEl.innerHTML = `<i data-lucide="target" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i><span><strong>${goalPrefix}</strong> ${escapeHtml(state.goal)}</span>`;
         goalEl.classList.remove('hidden');
       } else {
@@ -1599,7 +1463,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${activeEvent.type === '試合' ? 'bg-amber-400/25 text-amber-200' : 'bg-[#D2F84D]/25 text-[#D2F84D]'}">${escapeHtml(tMetaShort(activeEvent.type))}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${activeEvent.type === 'Match' ? 'bg-amber-400/25 text-amber-200' : 'bg-[#D2F84D]/25 text-[#D2F84D]'}">${escapeHtml(tMetaShort(activeEvent.type))}</span>
                 <span class="text-xs font-semibold text-emerald-100">${formatDateJP(activeEvent.date)} ${escapeHtml(activeEvent.time)}</span>
               </div>
               <p class="text-sm font-bold text-white mt-1">${escapeHtml(tMetaShort(activeEvent.title))}</p>
@@ -1615,8 +1479,8 @@
       const pinnedCues = getPinnedCues(student, state.reminderMode === 'match');
       document.getElementById('pinnedCountBadge').textContent =
         state.reminderMode === 'match'
-          ? (state.langMode === 'en' ? `Match TOP ${pinnedCues.length}` : state.langMode === 'bilingual' ? `試合TOP ${pinnedCues.length} / Match` : `試合用 TOP ${pinnedCues.length}件`)
-          : (state.langMode === 'en' ? `${pinnedCues.length} Pinned` : state.langMode === 'bilingual' ? `ピン留め ${pinnedCues.length} / Pinned` : `ピン留め ${pinnedCues.length}件`);
+          ? (state.langMode === 'en' ? `Match TOP ${pinnedCues.length}` : state.langMode === 'bilingual' ? `TOP ${pinnedCues.length} / Match` : ` TOP ${pinnedCues.length}`)
+          : (state.langMode === 'en' ? `${pinnedCues.length} Pinned` : state.langMode === 'bilingual' ? ` ${pinnedCues.length} / Pinned` : ` ${pinnedCues.length}`);
 
       const previewList = document.getElementById('reminderCuePreviewList');
       if (pinnedCues.length === 0) {
@@ -1646,11 +1510,11 @@
             <div class="group rounded-xl border p-3 transition-all cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'border-emerald-600 bg-emerald-50/70 shadow-sm' : 'border-slate-200 hover:border-emerald-300 bg-white'}" data-select-event="${ev.id}">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ev.type === '試合' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(tMetaShort(ev.type))}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ev.type === 'Match' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(tMetaShort(ev.type))}</span>
                   <span class="text-xs font-bold text-slate-700">${formatDateJP(ev.date)} ${escapeHtml(ev.time)}</span>
-                  <span class="text-[10px] text-slate-500">・${escapeHtml(tMetaShort(ev.leadTime))}</span>
+                  <span class="text-[10px] text-slate-500">${escapeHtml(tMetaShort(ev.leadTime))}</span>
                 </div>
-                <p class="text-xs sm:text-sm font-bold truncate mt-1 ${ev.editedByCoach ? 'text-rose-600' : 'text-slate-900'}">${ev.editedByCoach ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded mr-1">${state.langMode === 'en' ? 'Coach' : 'コーチ'}</span>` : ''}${escapeHtml(tMetaShort(ev.title))}</p>
+                <p class="text-xs sm:text-sm font-bold truncate mt-1 ${ev.editedByCoach ? 'text-rose-600' : 'text-slate-900'}">${ev.editedByCoach ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded mr-1">${state.langMode === 'en' ? 'Coach' : ''}</span>` : ''}${escapeHtml(tMetaShort(ev.title))}</p>
               </div>
               <button type="button" data-delete-event="${ev.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 shrink-0" title="Delete event">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -1661,17 +1525,17 @@
       }
 
       document.getElementById('playerSessionMeta').textContent = latestSession
-        ? (state.langMode === 'en' ? `Updated: ${latestSession.date} (${tMeta(latestSession.source)})` : state.langMode === 'bilingual' ? `最新更新 / Updated: ${latestSession.date} — ${tMeta(latestSession.source)}` : `最新更新：${latestSession.date}（${latestSession.source}）`)
+        ? (state.langMode === 'en' ? `Updated: ${latestSession.date} (${tMeta(latestSession.source)})` : state.langMode === 'bilingual' ? ` / Updated: ${latestSession.date} — ${tMeta(latestSession.source)}` : `${latestSession.date}${latestSession.source}`)
         : 'No session records yet';
 
       const checkedCount = allCues.filter(c => c.checked).length;
-      document.getElementById('checkedProgressBadge').textContent = state.langMode === 'en' ? `Done ${checkedCount} / ${allCues.length}` : state.langMode === 'bilingual' ? `意識できた / Done ${checkedCount}/${allCues.length}` : `意識できた ${checkedCount} / ${allCues.length}`;
+      document.getElementById('checkedProgressBadge').textContent = state.langMode === 'en' ? `Done ${checkedCount} / ${allCues.length}` : state.langMode === 'bilingual' ? ` / Done ${checkedCount}/${allCues.length}` : ` ${checkedCount} / ${allCues.length}`;
 
-      const categories = ['すべて', 'フォアハンド', 'サーブ', 'トップスピン', 'ボレー', 'その他'];
-      const presentCats = categories.filter(cat => cat === 'すべて' || allCues.some(c => c.category === cat));
+      const categories = ['All', 'Forehand', 'Serve', 'Topspin', 'Volley', 'Other'];
+      const presentCats = categories.filter(cat => cat === 'All' || allCues.some(c => c.category === cat));
       document.getElementById('categoryFilterBar').innerHTML = presentCats.map(cat => {
         const active = state.selectedCategory === cat;
-        const label = cat === 'すべて' ? (state.langMode === 'en' ? 'All' : 'すべて') : getCategoryLabel(cat);
+        const label = cat === 'All' ? (state.langMode === 'en' ? 'All' : 'All') : getCategoryLabel(cat);
         return `
           <button type="button" data-filter-cat="${cat}" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${active ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'}">
             ${escapeHtml(label)}
@@ -1679,7 +1543,7 @@
         `;
       }).join('');
 
-      const filteredCues = state.selectedCategory === 'すべて'
+      const filteredCues = state.selectedCategory === 'All'
         ? allCues
         : allCues.filter(c => c.category === state.selectedCategory);
 
@@ -1695,7 +1559,7 @@
         cardsEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No focus cues yet.</p>';
       } else {
         cardsEl.innerHTML = catKeys.map(cat => {
-          const style = CATEGORY_STYLES[cat] || CATEGORY_STYLES['その他'];
+          const style = CATEGORY_STYLES[cat] || CATEGORY_STYLES['Other'];
           return `
             <div class="rounded-xl border ${style.border} overflow-hidden">
               <div class="${style.bg} px-3.5 py-2 flex items-center justify-between">
@@ -1780,10 +1644,10 @@
       if (clText) {
         clText.textContent = state.langMode === 'en'
           ? 'Coach Magic Link View (No Signup): Review notes, pin top cues, or add red-highlighted feedback below.'
-          : 'コーチ専用リンク画面（登録不要）：メモの確認・★重点指定・下の欄から赤字コメントの追加だけできるシンプル画面です。';
+          : '★';
       }
       const exitBtn = document.getElementById('exitCoachLinkPreviewBtn');
-      if (exitBtn) exitBtn.textContent = state.langMode === 'en' ? 'Back to Player View' : 'プレイヤー画面に戻る';
+      if (exitBtn) exitBtn.textContent = state.langMode === 'en' ? 'Back to Player View' : '';
 
       // Hide player-only navigation, calendar, and student memo input when in Coach Link mode
       const navTabs = document.getElementById('mainNavTabs');
@@ -1836,7 +1700,7 @@
       const accLinkEl = document.getElementById('accMagicLinkUrlInput');
       if (accLinkEl) accLinkEl.value = getCoachMagicUrl();
       const accBadge = document.getElementById('accLinkStatusBadge');
-      if (accBadge) accBadge.textContent = state.langMode === 'en' ? 'Active' : '有効';
+      if (accBadge) accBadge.textContent = state.langMode === 'en' ? 'Active' : '';
 
       // 1. Personal Info fields
       document.getElementById('accNameInput').value = student.name;
@@ -1856,7 +1720,7 @@
         {
           key: 'apple',
           name: 'Apple',
-          subJa: 'Appleカレンダー・リマインダー連携',
+          subJa: 'Sync Apple Calendar & Reminders',
           subEn: 'Sync Apple Calendar & Reminders',
           badgeBg: 'bg-slate-900 text-white',
           icon: 'smartphone'
@@ -1864,7 +1728,7 @@
         {
           key: 'google',
           name: 'Google',
-          subJa: 'Googleカレンダー・Google Keepメモ連携',
+          subJa: 'Sync Google Calendar & Google Keep Notes',
           subEn: 'Sync Google Calendar & Google Keep Notes',
           badgeBg: 'bg-emerald-700 text-white',
           icon: 'mail'
@@ -1872,7 +1736,7 @@
         {
           key: 'outlook',
           name: 'Outlook',
-          subJa: 'Microsoft Outlookカレンダー連携',
+          subJa: 'Sync Microsoft Outlook Calendar',
           subEn: 'Sync Microsoft Outlook Calendar',
           badgeBg: 'bg-sky-700 text-white',
           icon: 'calendar-range'
@@ -1881,11 +1745,11 @@
       document.getElementById('externalConnectionsList').innerHTML = providers.map(pr => {
         const conn = state.connections[pr.key] || { connected: false };
         const statusText = conn.connected
-          ? (state.langMode === 'en' ? 'Connected' : '連携済み')
-          : (state.langMode === 'en' ? 'Not connected' : '未連携');
+          ? (state.langMode === 'en' ? 'Connected' : '')
+          : (state.langMode === 'en' ? 'Not connected' : '');
         const btnText = conn.connected
-          ? (state.langMode === 'en' ? 'Disconnect' : '連携を解除')
-          : (state.langMode === 'en' ? 'Connect' : '連携する');
+          ? (state.langMode === 'en' ? 'Disconnect' : '')
+          : (state.langMode === 'en' ? 'Connect' : '');
         return `
           <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -1922,7 +1786,7 @@
               <div class="flex items-center gap-1.5">
                 ${th.swatches.map(hex => `<span class="w-5 h-5 rounded-full border border-black/15 shadow-inner" style="background-color:${hex}"></span>`).join('')}
               </div>
-              ${selected ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background-color:${th.accent};color:${th.accentText}">${state.langMode === 'en' ? 'Active' : '適用中'}</span>` : ''}
+              ${selected ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background-color:${th.accent};color:${th.accentText}">${state.langMode === 'en' ? 'Active' : ''}</span>` : ''}
             </div>
             <p class="text-sm font-bold text-slate-900">${state.langMode === 'en' ? th.nameEn : th.nameJa}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${state.langMode === 'en' ? th.descEn : th.descJa}</p>
@@ -1944,7 +1808,7 @@
       if (state.langMode === 'en') {
         return `Hi Coach! Here's my quick tennis lesson recap (${student.name}). No signup needed — tap this link to add 1-2 focus cues for my next session: ${url}`;
       }
-      return `コーチ、今日のテニスレッスンのメモをまとめました（${student.name}）。登録不要なので、こちらのリンクから次回意識するポイントやコメントを1〜2行追記してもらえると嬉しいです！ ${url}`;
+      return `${student.name}12！ ${url}`;
     }
 
     function updateRoleButtons() {}
@@ -2001,9 +1865,7 @@
       if (!deleted) return;
       student.sessions = student.sessions.filter(sess => sess.cues.length > 0);
       saveState();
-      const pBypass = document.getElementById('previewBypassAuthBtn');
-    if (pBypass) pBypass.addEventListener('click', () => { window._canvasPreviewBypass = true; updateAuthGateUI(); });
-    renderAll();
+      renderAll();
       showToast('Memo deleted');
     });
 
@@ -2022,7 +1884,7 @@
         textEl.focus();
         return;
       }
-      const category = catEl.value || 'その他';
+      const category = catEl.value || 'Other';
       const pinned = Boolean(pinEl && pinEl.checked);
       const student = getPlayerStudent();
       student.sessions.unshift({
@@ -2095,8 +1957,8 @@
         renderAll();
         const label = key.charAt(0).toUpperCase() + key.slice(1);
         showToast(current.connected
-          ? (state.langMode === 'en' ? `Connected to ${label}` : `${label} アカウントを連携しました`)
-          : (state.langMode === 'en' ? `Disconnected from ${label}` : `${label} の連携を解除しました`));
+          ? (state.langMode === 'en' ? `Connected to ${label}` : `${label} `)
+          : (state.langMode === 'en' ? `Disconnected from ${label}` : `${label} `));
         return;
       }
 
@@ -2107,7 +1969,7 @@
         renderAll();
         showToast(state.langMode === 'en'
           ? `Switched to ${state.design.displayMode === 'dark' ? 'Dark' : 'Light'} display`
-          : `${state.design.displayMode === 'dark' ? 'ダーク' : 'ライト'}モードに切り替えました`);
+          : `${state.design.displayMode === 'dark' ? '' : ''}`);
         return;
       }
 
@@ -2120,7 +1982,7 @@
         const th = GRAND_SLAM_THEMES[themeId];
         showToast(state.langMode === 'en'
           ? `Applied ${th.nameEn} theme`
-          : `${th.nameJa} テーマを適用しました`);
+          : `${th.nameJa} `);
       }
     });
 
@@ -2287,10 +2149,10 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       document.getElementById('coachLinkModal').classList.add('hidden');
     });
     document.getElementById('modalCopyUrlBtn').addEventListener('click', () => {
-      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : 'コーチ専用リンクをコピーしました');
+      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : '');
     });
     document.getElementById('modalCopyWhatsappBtn').addEventListener('click', () => {
-      copyTextToClipboard(buildWhatsappCoachMsg(), state.langMode === 'en' ? 'WhatsApp message copied!' : 'Copy WhatsApp Messageしました');
+      copyTextToClipboard(buildWhatsappCoachMsg(), state.langMode === 'en' ? 'WhatsApp message copied!' : 'Copy WhatsApp Message');
     });
     document.getElementById('modalOpenCoachPreviewBtn').addEventListener('click', () => {
       document.getElementById('coachLinkModal').classList.add('hidden');
@@ -2310,7 +2172,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     });
 
     document.getElementById('accCopyMagicLinkBtn').addEventListener('click', () => {
-      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : 'コーチ専用リンクをコピーしました');
+      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : '');
     });
 
     document.getElementById('accRegenMagicLinkBtn').addEventListener('click', () => {
@@ -2318,7 +2180,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       state.coachLinkToken = `ft-1218-${rand}`;
       saveState();
       renderAll();
-      showToast(state.langMode === 'en' ? 'Generated a new Coach Magic Link (old link revoked)' : '新しいコーチ専用URLを再発行しました');
+      showToast(state.langMode === 'en' ? 'Generated a new Coach Magic Link (old link revoked)' : 'URL');
     });
 
     // Unified View: Coach Feedback Section (below student's memo)
@@ -2349,12 +2211,12 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
         cues
       });
       inputEl.value = '';
-                  state.selectedCategory = 'すべて';
+                  state.selectedCategory = 'All';
       saveState();
       renderAll();
       showToast(state.langMode === 'en'
         ? `Added ${cues.length} coach feedback item(s) highlighted in red`
-        : `Coach Commentを${cues.length}件（赤字）で追加しました`);
+        : `Coach Comment${cues.length}`);
     });
 
     // Coach Inline Edit Modal on #playerView
@@ -2400,7 +2262,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       saveState();
       closeCoachEditModal();
       renderAll();
-      showToast(state.langMode === 'en' ? 'Saved as Coach Comment (highlighted in red)' : 'Coach Commentとして赤字で保存しました');
+      showToast(state.langMode === 'en' ? 'Saved as Coach Comment (highlighted in red)' : 'Coach Comment');
     });
 
     try {
@@ -2422,7 +2284,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     }
 
     // ==================== SUPABASE BACKEND CONFIG (HIDDEN FROM UI) ====================
-    // ▼ ここだけご自身の Supabase anon / publishable key に書き換えてください
+    // Supabase client configuration (public publishable key)
     const SUPABASE_URL = 'https://yvsoapydxhuwxtfnfwkh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable__NxGxMqZOlE4vPsFZ3MCaA_mTi1n1-R';
     // ==================================================================================
@@ -2482,7 +2344,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       if (!supaClient) {
         showToast(state.langMode === 'en'
           ? 'Please set SUPABASE_ANON_KEY in index.html before deploying'
-          : 'index.html 内の SUPABASE_ANON_KEY を設定してから再アップロードしてください');
+          : 'index.html  SUPABASE_ANON_KEY ');
         return;
       }
       const { error } = await supaClient.auth.signInWithOAuth({
@@ -2509,7 +2371,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       if (!currentSupaSession || !currentSupaSession.provider_token) {
         showToast(state.langMode === 'en'
           ? 'Please reconnect Google in Account settings to refresh Calendar access'
-          : 'カレンダー取得のため、アカウント設定からGoogleを再連携してください');
+          : 'Google');
         return;
       }
       const statusEl = document.getElementById('calendarSyncStatus');
@@ -2520,22 +2382,22 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
         if (!res.ok) throw new Error('Calendar API status ' + res.status);
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
-        const tennisRegex = /tennis|テニス|lesson|レッスン|match|試合|ladder|ラダー|court|コート|rally|ラリー/i;
+        const tennisRegex = /tennis|lesson|match|ladder|court|rally/i;
         const filtered = supaConfig.tennisOnly !== false
           ? items.filter(ev => tennisRegex.test((ev.summary || '') + ' ' + (ev.description || '') + ' ' + (ev.location || '')))
           : items;
         const mapped = filtered.slice(0, 10).map(ev => {
           const startRaw = (ev.start && (ev.start.dateTime || ev.start.date)) || '';
           const title = ev.summary || 'Untitled Event';
-          const isMatch = /match|試合|ladder|ラダー|tournament|大会/i.test(title);
+          const isMatch = /match|ladder|tournament/i.test(title);
           return {
             id: 'gcal-' + ev.id,
             title,
             date: startRaw.slice(0, 10),
             time: startRaw.includes('T') ? startRaw.slice(11, 16) : '09:00',
-            type: isMatch ? '試合' : '練習',
+            type: isMatch ? 'Match' : 'Practice',
             location: ev.location || 'Google Calendar',
-            leadTime: isMatch ? '前日21:00' : '2h before'
+            leadTime: isMatch ? 'Night before 21:00' : '2h before'
           };
         });
         const student = getPlayerStudent();
@@ -2544,9 +2406,9 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
           state.selectedEventId = mapped[0].id;
           saveState();
           renderAll();
-          if (statusEl) statusEl.textContent = state.langMode === 'en' ? `Synced ${mapped.length} live events from Google Calendar` : `Googleカレンダーから ${mapped.length}件 の実予定を同期済み`;
+          if (statusEl) statusEl.textContent = state.langMode === 'en' ? `Synced ${mapped.length} live events from Google Calendar` : `Google ${mapped.length} `;
         } else if (statusEl) {
-          statusEl.textContent = state.langMode === 'en' ? 'No matching tennis events found' : 'テニス関連の予定が見つかりませんでした（チェックを外すと全予定を表示）';
+          statusEl.textContent = state.langMode === 'en' ? 'No matching tennis events found' : '';
         }
       } catch (err) {
         console.error(err);
@@ -2661,7 +2523,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
         if (options.manual) {
           showToast(state.langMode === 'en'
             ? 'Local-only mode: add SUPABASE_ANON_KEY in index.html to sync across phones'
-            : 'Local Only中：index.html に SUPABASE_ANON_KEY を設定すると2台間で同期されます');
+            : 'Local Onlyindex.html  SUPABASE_ANON_KEY 2');
         }
         return;
       }
@@ -2677,7 +2539,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
           if (options.manual) {
             showToast(state.langMode === 'en'
               ? 'Run supabase_setup.sql in Supabase SQL Editor first'
-              : 'SupabaseのSQL Editorで supabase_setup.sql を実行してください');
+              : 'SupabaseSQL Editor supabase_setup.sql ');
           }
           return;
         }
@@ -2695,11 +2557,11 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
               if (!options.initial) {
                 showToast(state.langMode === 'en'
                   ? 'Synced latest updates from cloud'
-                  : '他端末の最新データを同期しました');
+                  : '');
               }
             }
           } else if (options.manual) {
-            showToast(state.langMode === 'en' ? 'Already up to date' : '最新データと同期済みです');
+            showToast(state.langMode === 'en' ? 'Already up to date' : '');
           }
           updateCloudSyncBadge('synced');
         } else {
@@ -2711,7 +2573,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
             if (options.manual) {
               showToast(state.langMode === 'en'
                 ? 'Waiting for player to open and sync first'
-                : 'プレイヤー側で一度開くと最新メモが同期されます');
+                : '');
             }
           }
         }
@@ -2791,7 +2653,6 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
 
 
     // ==================== PLAYER AUTH GATE (GOOGLE + EMAIL/PASSWORD) ====================
-    window._canvasPreviewBypass = true;
     let authFormMode = 'signin'; // 'signin' | 'signup'
 
     function showAuthMessage(msg, type) {
@@ -2840,7 +2701,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       }
       if (!gate) return;
       // Coaches accessing via ?coach_link= ALWAYS bypass login gate
-      if (isCoachAccess || isLoggedIn || window._canvasPreviewBypass) {
+      if (isCoachAccess || isLoggedIn || !supaClient) {
         gate.classList.add('hidden');
       } else {
         gate.classList.remove('hidden');
@@ -2960,7 +2821,6 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     const signOutBtnEl = document.getElementById('signOutBtn');
     if (signOutBtnEl) {
       signOutBtnEl.addEventListener('click', async () => {
-        window._canvasPreviewBypass = false;
         await handleGoogleLogout();
         updateAuthGateUI();
       });

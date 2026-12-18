@@ -304,9 +304,6 @@
             <span data-i18n="modeAccount">Account</span>
           </button>
         </div>
-        <button id="resetDataBtn" type="button" title="Reset demo data" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 transition-colors">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-        </button>
       </div>
     </div>
   </header>
@@ -1789,14 +1786,12 @@
 
       // Hide player-only navigation, calendar, and student memo input when in Coach Link mode
       const navTabs = document.getElementById('mainNavTabs');
-      const resetBtn = document.getElementById('resetDataBtn');
       const profActions = document.getElementById('playerProfileActions');
       const calCol = document.getElementById('playerCalendarCol');
       const fbCol = document.getElementById('playerFeedbackCol');
       const mainGrid = document.getElementById('playerMainGrid');
 
       if (navTabs) navTabs.classList.toggle('hidden', isCoachLink);
-      if (resetBtn) resetBtn.classList.toggle('hidden', isCoachLink);
       if (profActions) profActions.classList.toggle('hidden', isCoachLink);
       if (calCol) calCol.classList.toggle('hidden', isCoachLink);
       const coachFbSec = document.getElementById('coachFeedbackSection');
@@ -2144,13 +2139,6 @@
       saveState(true);
       renderAll();
       if (supaClient) { pushStateToSupabase().then(() => showToast('Personal info saved to database')); } else { showToast('Personal info saved locally'); }
-    });
-
-    document.getElementById('resetDataBtn').addEventListener('click', () => {
-      state = getDefaultState();
-      saveState();
-      renderAll();
-      showToast('Reset to default demo data');
     });
 document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPreview);
     document.getElementById('closePushBtn').addEventListener('click', () => {

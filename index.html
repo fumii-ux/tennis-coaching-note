@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourtCue — Tennis Coach & Player Companion</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#0B3D2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CourtCue" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gs-start: #0B3D2E;
+      --gs-mid: #125842;
+      --gs-end: #176B50;
+      --gs-accent: #D2F84D;
+      --gs-accent-text: #0B3D2E;
+      --gs-primary: #0B3D2E;
+      --bg-page: #F4F7F5;
+      --text-main: #0F1F1A;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body.dark-display {
+      --bg-page: #0B1311;
+      --text-main: #E8F1EE;
+    }
+    body.dark-display .bg-white {
+      background-color: #13201C !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.dark-display .bg-slate-50,
+    body.dark-display .bg-slate-50\/70 {
+      background-color: #1B2C27 !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.dark-display .bg-slate-100 {
+      background-color: #21352F !important;
+      color: #DCE9E4 !important;
+    }
+    body.dark-display .text-slate-900,
+    body.dark-display .text-slate-800 {
+      color: #F1F7F5 !important;
+    }
+    body.dark-display .text-slate-700,
+    body.dark-display .text-slate-600 {
+      color: #B8CEC6 !important;
+    }
+    body.dark-display .text-slate-500,
+    body.dark-display .text-slate-400 {
+      color: #8CA89E !important;
+    }
+    body.dark-display .border-slate-200,
+    body.dark-display .border-slate-100,
+    body.dark-display .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    body.dark-display input,
+    body.dark-display textarea,
+    body.dark-display select {
+      background-color: #0E1916 !important;
+      color: #F1F7F5 !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    .court-gradient {
+      background: linear-gradient(135deg, var(--gs-start) 0%, var(--gs-mid) 60%, var(--gs-end) 100%);
+    }
+    .tennis-lime {
+      background-color: var(--gs-accent);
+      color: var(--gs-accent-text);
+    }
+    .tennis-lime-border {
+      border-color: var(--gs-accent);
+    }
+    @keyframes slideDownFade {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.97); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .notif-pop {
+      animation: slideDownFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .tab-active {
+      background-color: var(--gs-accent);
+      color: var(--gs-accent-text);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .tab-inactive {
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .tab-inactive:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Push Notification Preview Overlay -->
+  <div id="pushOverlay" class="hidden fixed top-4 left-1/2 z-50 w-[92%] max-w-md notif-pop">
+    <div class="bg-[#0F1F1A]/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-emerald-500/30 p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl tennis-lime flex items-center justify-center shrink-0 font-extrabold text-sm shadow">
+            CC
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span data-i18n="pushBrandLabel" class="text-xs font-bold tracking-wide text-[#D2F84D]">CourtCue Reminder</span>
+              <span id="pushTimingBadge" class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">2h before</span>
+            </div>
+            <p id="pushTitle" class="text-sm font-bold text-white mt-0.5"></p>
+          </div>
+        </div>
+        <button id="closePushBtn" type="button" class="text-emerald-200/70 hover:text-white p-1 rounded-lg" aria-label="Close notification">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="mt-3 pt-3 border-t border-white/10">
+        <p data-i18n="pushSectionHeading" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mb-1.5">On-court focus cues today</p>
+        <ul id="pushCueList" class="space-y-1.5 text-xs text-emerald-50"></ul>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-[11px] text-emerald-200/75">
+        <span id="pushMeta"></span>
+        <button id="pushAckBtn" type="button" class="font-semibold text-[#D2F84D] hover:underline">Got it → Checklist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Signup Coach Link Share Modal -->
+  <div id="coachLinkModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-emerald-900/15 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">ZERO-SIGNUP COACH LINK</span>
+          <h3 id="coachLinkModalTitle" class="text-base font-extrabold text-slate-900 mt-1">Send Private Coach Link (No Signup)</h3>
+          <p id="coachLinkModalDesc" class="text-xs text-slate-500 mt-0.5">Your coach opens this URL with no signup or login and can add red-highlighted comments in seconds.</p>
+        </div>
+        <button id="closeCoachLinkModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1" for="modalMagicUrlInput">Private Coach Link</label>
+          <div class="flex gap-2">
+            <input id="modalMagicUrlInput" type="text" readonly class="flex-1 text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700" />
+            <button id="modalCopyUrlBtn" type="button" class="text-xs font-bold bg-[#0B3D2E] hover:bg-emerald-900 text-white px-3.5 py-2 rounded-xl whitespace-nowrap">Copy</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1" for="modalWhatsappText">WhatsApp / LINE Message Preview</label>
+          <textarea id="modalWhatsappText" rows="3" readonly class="w-full text-xs p-3 rounded-xl border border-slate-200 bg-emerald-50/50 text-slate-800"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="modalCopyWhatsappBtn" type="button" class="tennis-lime hover:brightness-95 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span id="modalCopyWaLabel">Copy WhatsApp Message</span>
+        </button>
+        <button id="modalOpenCoachPreviewBtn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span id="modalPreviewCoachLabel">Preview Coach Link View</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coach Inline Comment/Edit Modal -->
+  <div id="coachEditModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-rose-700 flex items-center gap-1.5">
+          <i data-lucide="pen-line" class="w-4 h-4"></i>
+          <span id="coachEditModalTitle">Edit Feedback as Coach</span>
+        </h3>
+        <button id="closeCoachEditModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="coachEditModalHint" class="text-xs text-slate-500">Saved changes are highlighted in red on the player view as a Coach Comment.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="coachEditJaInput">Feedback Note</label>
+          <textarea id="coachEditJaInput" rows="2" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="coachEditEnInput">Display Text (Optional)</label>
+          <textarea id="coachEditEnInput" rows="2" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelCoachEditModalBtn" type="button" class="text-xs font-semibold text-slate-600 px-3.5 py-2 rounded-xl hover:bg-slate-100">Cancel</button>
+        <button id="saveCoachEditModalBtn" type="button" class="text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl transition-colors">Save as Coach Comment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-40 bg-[#0B3D2E] text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-emerald-400/30 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#D2F84D] shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Full-Screen Auth Gate (Players Only — Coaches via ?coach_link= bypass this) -->
+  <div id="authGateScreen" class="hidden fixed inset-0 z-50 court-gradient flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8 text-slate-900">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-2xl tennis-lime flex items-center justify-center shadow-sm">
+          <i data-lucide="circle-dot" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">CourtCue</h1>
+          <p class="text-xs text-slate-500 mt-1">Tennis Focus Notes &amp; Zero-Signup Coach Link</p>
+        </div>
+      </div>
+
+      <div class="inline-flex w-full bg-slate-100 p-1 rounded-xl mb-5" role="tablist">
+        <button id="authTabSignIn" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all">Sign In</button>
+        <button id="authTabSignUp" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all">Create Account</button>
+      </div>
+
+      <div id="authMessageBox" class="hidden mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border"></div>
+
+      <button id="authGoogleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-2.5 transition-colors shadow-sm">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
+        <span class="flex-1 h-px bg-slate-200"></span>
+        <span>or email</span>
+        <span class="flex-1 h-px bg-slate-200"></span>
+      </div>
+
+      <form id="authEmailForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="authEmailInput">Email</label>
+          <input id="authEmailInput" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="authPasswordInput">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0B3D2E] hover:bg-emerald-900 text-white font-bold text-sm transition-colors shadow-sm">
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 text-center mt-5 leading-relaxed">
+        Coaches don&rsquo;t need an account — they can open your private Coach Magic Link directly.
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="court-gradient text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl tennis-lime flex items-center justify-center font-extrabold text-base shadow-sm">
+          <i data-lucide="circle-dot" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">CourtCue</h1>
+            <button id="cloudSyncBadge" type="button" title="Cloud sync status — tap to refresh" class="inline-flex items-center gap-1.5 text-[10px] font-semibold bg-white/15 hover:bg-white/25 text-emerald-100 px-2.5 py-0.5 rounded-full transition-colors">
+              <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+              <span id="cloudSyncLabel">Local Only</span>
+            </button>
+          </div>
+          <p data-i18n="headerSubtitle" class="text-[11px] text-emerald-100/80 mt-0.5">Coach Feedback × Calendar Pre-Session Reminders</p>
+        </div>
+      </div>
+
+      <!-- Account Role, Language & View Switcher -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="mainNavTabs" class="inline-flex bg-black/25 p-1 rounded-xl border border-white/10" role="tablist" aria-label="Navigation">
+          <button id="modePlayerBtn" type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-1.5 tab-active">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span data-i18n="modePlayer">Home</span>
+          </button>
+          <button id="modeAccountBtn" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-1.5 tab-inactive">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span data-i18n="modeAccount">Account</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- ==================== UNIFIED VIEW (PLAYER + COACH FEEDBACK) ==================== -->
+    <section id="playerView" class="space-y-5">
+      <div id="coachLinkActiveBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full shrink-0">COACH LINK</span>
+          <span id="coachLinkActiveText" class="font-semibold">Coach Magic Link (No Signup): Add or edit red-highlighted comments below.</span>
+        </div>
+        <button id="exitCoachLinkPreviewBtn" type="button" class="text-[11px] font-bold bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-1 rounded-lg transition-colors shrink-0">
+          Back to Player View
+        </button>
+      </div>
+      <!-- Player Profile + Source Strip -->
+      <div class="bg-white rounded-2xl border border-emerald-900/10 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div id="playerAvatarBadge" class="w-12 h-12 rounded-2xl court-gradient text-[#D2F84D] flex items-center justify-center font-bold text-lg shrink-0">
+            FT
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="playerNameDisplay" class="text-base sm:text-lg font-bold text-slate-900">Fumika Tei</h2>
+              <span id="playerLevelDisplay" class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">Level 3.0–3.6</span>
+              <span class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Wilson Defy 100</span>
+            </div>
+            <p id="playerGoalDisplay" class="text-xs font-medium text-emerald-800 mt-1 flex items-center gap-1.5"></p>
+            <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-emerald-700"></i>
+              <span data-i18n="sourceImported">Imported 7 cues from Google Keep <strong>Tennis Note (2026/12/14)</strong></span>
+            </p>
+          </div>
+        </div>
+        <div id="playerProfileActions" class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="openCoachLinkModalBtn" type="button" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="link" class="w-4 h-4 text-rose-600"></i>
+            <span data-i18n="btnCoachMagicLink">Coach Magic Link</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="playerMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Column: Calendar & Pre-Session Reminder -->
+        <div id="playerCalendarCol" class="lg:col-span-5 space-y-5">
+          <!-- Next Session Reminder Card -->
+          <div class="court-gradient text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-[#D2F84D]">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                <span data-i18n="reminderCardTitle">Next Tennis Session Alert Preview</span>
+              </div>
+              <div class="inline-flex bg-black/25 p-0.5 rounded-lg text-[11px]">
+                <button id="reminderPracticeModeBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold transition-all bg-[#D2F84D] text-[#0B3D2E]">Practice</button>
+                <button id="reminderMatchModeBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold transition-all text-emerald-100">Match (TOP3)</button>
+              </div>
+            </div>
+
+            <div id="activeEventBox" class="bg-white/10 rounded-xl p-3.5 border border-white/15 mb-4"></div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span data-i18n="reminderCuesHeading" class="text-xs font-semibold text-emerald-200">Focus Cues Included in Alert</span>
+                <span id="pinnedCountBadge" class="text-[11px] font-bold bg-[#D2F84D]/20 text-[#D2F84D] px-2 py-0.5 rounded-full"></span>
+              </div>
+              <ul id="reminderCuePreviewList" class="space-y-2"></ul>
+            </div>
+
+            <button id="sendTestNotifBtn" type="button" class="mt-4 w-full bg-white text-[#0B3D2E] hover:bg-emerald-50 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span data-i18n="btnPreviewNotif">Preview Mobile Notification</span>
+            </button>
+          </div>
+
+          <!-- Calendar Schedule List & Add Form -->
+          <div class="bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="calendar" class="w-4 h-4 text-emerald-700"></i>
+                  <span data-i18n="calendarHeading">Calendar-Synced Tennis Schedule</span>
+                </h3>
+                <p id="calendarSyncStatus" data-i18n="calendarDesc" class="text-[11px] text-slate-500 mt-0.5">Sample schedule (connect Google in Account settings to sync real events)</p>
+              </div>
+              <button id="toggleAddEventBtn" type="button" class="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btnAddEvent">Add Event</span>
+              </button>
+            </div>
+
+            <!-- Add Event Form (collapsible) -->
+            <form id="addEventForm" class="hidden mb-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label data-i18n="evTitleLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventTitleInput">Event Title</label>
+                  <input id="eventTitleInput" type="text" required placeholder="e.g., Private Lesson / Weekend Hit" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+                <div>
+                  <label data-i18n="evDateLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventDateInput">Date</label>
+                  <input id="eventDateInput" type="date" required value="2026-12-19" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+                <div>
+                  <label data-i18n="evTimeLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventTimeInput">Start Time</label>
+                  <input id="eventTimeInput" type="time" required value="10:00" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+                <div>
+                  <label data-i18n="evTypeLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventTypeSelect">Type</label>
+                  <select id="eventTypeSelect" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    <option value="Practice">Practice</option>
+                    <option value="Match">Match</option>
+                  </select>
+                </div>
+                <div>
+                  <label data-i18n="evLeadLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventLeadSelect">Alert Timing</label>
+                  <select id="eventLeadSelect" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    <option value="30m before">30 min before</option>
+                    <option value="2h before" selected>2 hrs before</option>
+                    <option value="Night before 21:00">Day before 21:00</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label data-i18n="evLocLabel" class="block text-[11px] font-semibold text-slate-600 mb-1" for="eventLocationInput">Court / Location</label>
+                  <input id="eventLocationInput" type="text" placeholder="e.g., Kallang Tennis Hub" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button id="cancelAddEventBtn" type="button" class="text-xs font-semibold text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200">Cancel</button>
+                <button type="submit" class="text-xs font-bold bg-[#0B3D2E] text-white px-3.5 py-1.5 rounded-lg hover:bg-emerald-900">Save Event</button>
+              </div>
+            </form>
+
+            <div id="googleCalControls" class="hidden mb-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+              <label class="inline-flex items-center gap-1.5 text-emerald-900 font-semibold cursor-pointer">
+                <input id="tennisOnlyFilterChk" type="checkbox" checked class="rounded border-emerald-300 text-emerald-700" />
+                <span>Tennis-related events only</span>
+              </label>
+              <button id="syncGoogleCalBtn" type="button" class="text-[11px] font-bold bg-[#0B3D2E] text-white px-2.5 py-1 rounded-lg hover:bg-emerald-900 flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                <span>Refresh Google Calendar</span>
+              </button>
+            </div>
+            <div id="calendarEventList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Shot-by-Shot Feedback & Quick Memo -->
+        <div id="playerFeedbackCol" class="lg:col-span-7 space-y-5">
+          <!-- Feedback Card -->
+          <div class="bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>
+                  <span data-i18n="feedbackHeading">Latest Feedback & Focus Cues</span>
+                </h3>
+                <p id="playerSessionMeta" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span id="checkedProgressBadge" class="font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full"></span>
+              </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilterBar" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+            <!-- Shot Cards Container -->
+            <div id="playerCueCards" class="space-y-3"></div>
+          </div>
+
+          <!-- Player Note Input (Simple Manual Entry) -->
+          <div id="playerNoteInputCard" class="bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm">
+            <div class="mb-3">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="pen-square" class="w-4 h-4 text-emerald-700"></i>
+                <span>Add Focus Note</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Choose a shot category and save your own memo to the list above.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-2.5">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="playerNoteCategorySelect">Category</label>
+                <select id="playerNoteCategorySelect" class="w-full text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="Forehand">Forehand</option>
+                  <option value="Backhand">Backhand</option>
+                  <option value="Slice">Slice</option>
+                  <option value="Volley">Volley</option>
+                  <option value="Serve">Serve</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="sm:col-span-8">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="playerNoteTextInput">Memo</label>
+                <input id="playerNoteTextInput" type="text" placeholder="e.g., Keep left hand on throat during preparation" class="w-full text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input id="playerNotePinChk" type="checkbox" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                <span>Pin to next alert</span>
+              </label>
+              <button id="addPlayerNoteBtn" type="button" class="bg-[#0B3D2E] hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4 text-[#D2F84D]"></i>
+                <span>Add Note</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Coach Feedback Section (Unified View — right below student's memo) -->
+          <div id="coachFeedbackSection" class="bg-white rounded-2xl border-2 border-rose-200/80 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-rose-700 flex items-center gap-1.5">
+                  <i data-lucide="message-square-plus" class="w-4 h-4 text-rose-600"></i>
+                  <span data-i18n="coachFbSectionTitle">Coach Feedback (No Signup — Highlighted in Red)</span>
+                </h3>
+                <p data-i18n="coachFbSectionDesc" class="text-[11px] text-slate-500 mt-0.5">Coaches can enter feedback directly via the Magic Link. Comments appear highlighted in red above.</p>
+              </div>
+              <button id="fillCoachFbSampleBtn" type="button" class="text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg whitespace-nowrap">
+                <span data-i18n="btnCoachFbSample">Sample Feedback</span>
+              </button>
+            </div>
+
+            <textarea id="coachFbInput" rows="3" placeholder="e.g., Great job raising your elbow on forehand takeback. Keep stepping forward on heavy balls. Next focus: topspin second serve." class="w-full text-xs sm:text-sm p-3 rounded-xl border border-rose-200 bg-rose-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input id="coachFbAutoPinChk" type="checkbox" checked class="rounded border-rose-300 text-rose-600 focus:ring-rose-500" />
+                <span data-i18n="coachFbAutoPin">Auto-pin to next calendar reminder</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <button id="addCoachFbBtn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm">
+                  <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="btnAddCoachFb">Add Coach Feedback</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="recentCoachFbWrapper" class="mt-4 pt-3.5 border-t border-rose-100 hidden">
+              <p data-i18n="recentCoachFbLabel" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-2">Recent Coach Comments</p>
+              <ul id="recentCoachFbList" class="space-y-1.5"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACCOUNT SETTINGS VIEW ==================== -->
+    <section id="accountView" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-5 h-5 text-emerald-700"></i>
+            <span data-i18n="accHeading">Account</span>
+          </h2>
+          <p data-i18n="accSubtitle" class="text-xs text-slate-500 mt-0.5">Manage your personal profile, external calendar connections, and Grand Slam themes.</p>
+        </div>
+        <span id="accActiveThemePill" class="text-xs font-bold px-3 py-1.5 rounded-full court-gradient text-white shadow-sm"></span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Account Sub-Menu -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-emerald-900/10 p-3 shadow-sm space-y-1.5">
+          <button id="accNavPersonalBtn" type="button" data-acc-tab="personal" class="w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="id-card" class="w-4 h-4 text-emerald-700"></i>
+              <span data-i18n="accNavPersonal">Personal Info</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+          </button>
+          <button id="accNavExternalBtn" type="button" data-acc-tab="external" class="w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 border border-transparent font-semibold text-xs sm:text-sm">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="link-2" class="w-4 h-4 text-emerald-700"></i>
+              <span data-i18n="accNavExternal">Connected Accounts</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+          </button>
+          <button id="accNavDesignBtn" type="button" data-acc-tab="design" class="w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 border border-transparent font-semibold text-xs sm:text-sm">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="palette" class="w-4 h-4 text-emerald-700"></i>
+              <span data-i18n="accNavDesign">Design</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+          </button>
+        </aside>
+
+        <!-- Account Sub-Panels -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- 1. Personal Information -->
+          <div id="accPanelPersonal" class="bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+              <i data-lucide="id-card" class="w-4 h-4 text-emerald-700"></i>
+              <span data-i18n="accPersonalTitle">Personal Info</span>
+            </h3>
+            <p data-i18n="accPersonalDesc" class="text-xs text-slate-500 mb-4">Basic profile details shown on your home screen and shared coach view.</p>
+            <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signed-in Account</p>
+                <p id="accAuthEmailLabel" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Not signed in</p>
+              </div>
+              <button id="signOutBtn" type="button" class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 hover:border-rose-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+
+            <div class="mb-5 p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p data-i18n="accMagicLinkTitle" class="text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-1.5">
+                    <i data-lucide="link-2" class="w-4 h-4 text-rose-600"></i>
+                    <span>Zero-Signup Coach Magic Link</span>
+                  </p>
+                  <p data-i18n="accMagicLinkDesc" class="text-[11px] text-rose-800/80 mt-0.5">Share this private URL via WhatsApp so your coach can add red-highlighted comments without signing up.</p>
+                </div>
+                <span id="accLinkStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Active</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="accMagicLinkUrlInput" type="text" readonly class="flex-1 min-w-[200px] text-xs font-mono px-3 py-2 rounded-lg border border-rose-200 bg-white text-slate-700" />
+                <button id="accCopyMagicLinkBtn" type="button" class="text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-lg transition-colors whitespace-nowrap">Copy</button>
+                <button id="accRegenMagicLinkBtn" type="button" class="text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg transition-colors whitespace-nowrap">Regenerate</button>
+              </div>
+            </div>
+            <form id="personalInfoForm" class="space-y-4">
+              <div>
+                <label data-i18n="accNameLabel" class="block text-xs font-semibold text-slate-700 mb-1" for="accNameInput">Name</label>
+                <input id="accNameInput" type="text" required class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label data-i18n="accLevelLabel" class="block text-xs font-semibold text-slate-700 mb-1" for="accLevelSelect">Tennis Level</label>
+                <select id="accLevelSelect" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="Level 2.0–2.5 (Beginner)">Level 2.0–2.5 (Beginner)</option>
+                  <option value="Level 3.0–3.6">Level 3.0–3.6 (Intermediate)</option>
+                  <option value="Level 3.7–4.0 (Upper Intermediate)">Level 3.7–4.0 (Upper Intermediate)</option>
+                  <option value="Level 4.5+ (Advanced)">Level 4.5+ (Advanced)</option>
+                </select>
+              </div>
+              <div>
+                <label data-i18n="accGoalLabel" class="block text-xs font-semibold text-slate-700 mb-1" for="accGoalInput">Goal</label>
+                <textarea id="accGoalInput" rows="3" class="w-full text-sm p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="tennis-lime hover:brightness-95 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span data-i18n="accSaveBtn">Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 2. External Account Connection -->
+          <div id="accPanelExternal" class="hidden bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+              <i data-lucide="link-2" class="w-4 h-4 text-emerald-700"></i>
+              <span data-i18n="accExternalTitle">Connected Accounts</span>
+            </h3>
+            <p data-i18n="accExternalDesc" class="text-xs text-slate-500 mb-4">Connect external accounts to sync tennis calendar events and notes.</p>
+            <div id="externalConnectionsList" class="space-y-3"></div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+              <button id="saveExternalSettingsBtn" type="button" class="bg-[#0B3D2E] hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4 text-[#D2F84D]"></i>
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Design -->
+          <div id="accPanelDesign" class="hidden bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-sm space-y-6">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i data-lucide="monitor" class="w-4 h-4 text-emerald-700"></i>
+                <span data-i18n="accDisplayTitle">Display Mode</span>
+              </h3>
+              <p data-i18n="accDisplayDesc" class="text-xs text-slate-500 mb-3">Switch between light mode for outdoor courts and dark mode for evening review.</p>
+              <div class="grid grid-cols-2 gap-3">
+                <button id="displayLightBtn" type="button" data-display-mode="light" class="p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-amber-500 shrink-0">
+                    <i data-lucide="sun" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p data-i18n="displayLightLabel" class="text-xs sm:text-sm font-bold text-slate-900">Light Mode</p>
+                    <p data-i18n="displayLightDesc" class="text-[11px] text-slate-500">Bright outdoor visibility</p>
+                  </div>
+                </button>
+                <button id="displayDarkBtn" type="button" data-display-mode="dark" class="p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-indigo-300 shrink-0">
+                    <i data-lucide="moon" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p data-i18n="displayDarkLabel" class="text-xs sm:text-sm font-bold text-slate-900">Dark Mode</p>
+                    <p data-i18n="displayDarkDesc" class="text-[11px] text-slate-500">Evening review comfort</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i data-lucide="trophy" class="w-4 h-4 text-emerald-700"></i>
+                <span data-i18n="accThemeTitle">Grand Slam Color Theme</span>
+              </h3>
+              <p data-i18n="accThemeDesc" class="text-xs text-slate-500 mb-3">Apply a color palette inspired by the four Grand Slam tournaments.</p>
+              <div id="grandSlamThemeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex justify-end">
+              <button id="saveDesignSettingsBtn" type="button" class="bg-[#0B3D2E] hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4 text-[#D2F84D]"></i>
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'courtcue_prototype_state_v7';
+
+    const UI_I18N = {
+      headerSubtitle: {
+        ja: 'Coach Feedback × Calendar Pre-Session Reminders',
+        bilingual: '',
+        en: 'Coach Feedback × Calendar Pre-Session Reminders'
+      },
+      modePlayer: { ja: '', en: 'Home' },
+      modeCoach: { ja: '', en: 'Coach Link View' },
+      btnCoachMagicLink: { ja: '', en: 'Coach Magic Link' },
+      coachFbSectionTitle: { ja: '', en: 'Coach Feedback (No Signup — Highlighted in Red)' },
+      coachFbSectionDesc: { ja: 'Coaches can enter feedback directly via the Magic Link. Comments appear highlighted in red above.', en: 'Coaches can enter feedback directly via the Magic Link. Comments appear highlighted in red in the focus list above.' },
+      btnCoachFbSample: { ja: '', en: 'Sample Feedback' },
+      coachFbEnTitle: { ja: '', en: 'English Translation Preview (Editable)' },
+      coachFbAutoPin: { ja: '', en: 'Auto-pin to next calendar reminder' },
+      btnAddCoachFb: { ja: '', en: 'Add Coach Feedback' },
+      recentCoachFbLabel: { ja: '', en: 'Recent Coach Comments' },
+      modeAccount: { ja: '', en: 'Account' },
+      accRolePlayerShort: { ja: '', en: 'Player ID' },
+      accRoleCoachShort: { ja: '', en: 'Coach ID' },
+      accTypeHeading: { ja: '', en: 'Active Account Type (Permissions)' },
+      accTypePlayerTitle: { ja: '', en: 'Player Account' },
+      accTypePlayerDesc: { ja: '', en: 'Player View: Editable / Coach View: Read-only' },
+      accTypeCoachTitle: { ja: '', en: 'Coach Account' },
+      accTypeCoachDesc: { ja: '', en: 'Both views editable (edits on Player View highlighted in red)' },
+      accHeading: { ja: '', en: 'Account Information Settings' },
+      accSubtitle: { ja: '', en: 'Manage your personal profile, external calendar connections, and Grand Slam display theme' },
+      accNavPersonal: { ja: '', en: 'Personal Information' },
+      accNavExternal: { ja: '', en: 'External Account Connection' },
+      accNavDesign: { ja: '', en: 'Design' },
+      accPersonalTitle: { ja: '', en: 'Personal Information' },
+      accPersonalDesc: { ja: 'Basic profile details shown on your home screen and shared coach view.', en: 'Profile details shown on your Player View and shared with coaches' },
+      accNameLabel: { ja: '', en: 'Name' },
+      accLevelLabel: { ja: '', en: 'Level of Tennis' },
+      accGoalLabel: { ja: '', en: 'Goal' },
+      accSaveBtn: { ja: '', en: 'Save Changes' },
+      accExternalTitle: { ja: '', en: 'External Account Connection' },
+      accExternalDesc: { ja: 'Connect external accounts to sync tennis calendar events and notes.', en: 'Connect external accounts to sync tennis calendar events and notes' },
+      accDisplayTitle: { ja: '', en: 'Display Selection' },
+      accDisplayDesc: { ja: 'Switch between light mode for outdoor courts and dark mode for evening review.', en: 'Switch between Light mode for bright courts and Dark mode for evening review' },
+      displayLightLabel: { ja: '', en: 'Light Display' },
+      displayLightDesc: { ja: '', en: 'Bright & crisp for courtside' },
+      displayDarkLabel: { ja: '', en: 'Dark Display' },
+      displayDarkDesc: { ja: '', en: 'Easy on the eyes at night' },
+      accThemeTitle: { ja: '', en: 'Grand Slam Theme Color' },
+      accThemeDesc: { ja: 'Apply a color palette inspired by the four Grand Slam tournaments.', en: 'Choose a color theme inspired by the four Grand Slam tournaments' },
+      sourceImported: {
+        ja: '',
+        bilingual: '',
+        en: 'Imported 7 cues from Google Keep "Tennis Note (2026/12/14)"'
+      },
+      btnShareEn: { ja: '', bilingual: '', en: 'Share EN to Coach' },
+      btnTestPush: { ja: '', bilingual: '', en: 'Test Pre-Session Alert' },
+      reminderCardTitle: {
+        ja: '',
+        bilingual: '',
+        en: 'Next Tennis Session Alert Preview'
+      },
+      reminderCuesHeading: {
+        ja: '',
+        bilingual: '',
+        en: 'Focus Cues Included in Alert'
+      },
+      btnPreviewNotif: {
+        ja: '',
+        bilingual: '',
+        en: 'Preview Mobile Notification'
+      },
+      calendarHeading: {
+        ja: '',
+        bilingual: '',
+        en: 'Calendar-Synced Tennis Schedule'
+      },
+      calendarDesc: {
+        ja: '',
+        bilingual: '',
+        en: 'Sample schedule (tap an event to switch alert target or add your own)'
+      },
+      btnAddEvent: { ja: '', bilingual: '', en: 'Add Event' },
+      feedbackHeading: {
+        ja: '',
+        bilingual: '',
+        en: 'Latest Feedback & Focus Cues'
+      },
+      playerMemoHeading: {
+        ja: '',
+        bilingual: '',
+        en: 'Quick Post-Practice Memo (AI Sort & Translate)'
+      },
+      playerMemoDesc: {
+        ja: '',
+        bilingual: '',
+        en: 'Enter quick notes in JP or EN to auto-categorize by shot and add to your focus list'
+      },
+      playerMemoHint: {
+        ja: '',
+        bilingual: '',
+        en: 'Japanese input is automatically translated to English'
+      },
+      btnTranslateEn: { ja: '', bilingual: '', en: 'Translate to EN' },
+      btnParseAdd: { ja: '', bilingual: '', en: 'AI Sort & Add' },
+      coachRosterHeading: { ja: '', bilingual: '', en: 'Student Roster' },
+      coachRosterHint: {
+        ja: '',
+        bilingual: '',
+        en: 'Tap to view last session'
+      },
+      coachBriefHeading: {
+        ja: '',
+        bilingual: '',
+        en: '5-Min Pre-Court Brief'
+      },
+      coachMemoHeading: {
+        ja: '',
+        bilingual: '',
+        en: '30-Sec Post-Lesson Note → AI Session Log'
+      },
+      btnCoachSample: { ja: '', bilingual: '', en: 'Load Sample Voice Note' },
+      coachDrillLabel: {
+        ja: '',
+        bilingual: '',
+        en: 'Drills Covered (optional — AI extracts automatically if left blank)'
+      },
+      coachRawLabel: {
+        ja: '',
+        bilingual: '',
+        en: 'Coach Quick / Voice Notes (Japanese input auto-translates to English)'
+      },
+      coachAutoPinLabel: {
+        ja: '',
+        bilingual: '',
+        en: 'Auto-pin extracted focus cues to student’s next calendar reminder'
+      },
+      btnCoachSave: {
+        ja: '',
+        bilingual: '',
+        en: 'AI Structure & Save Log'
+      },
+      coachHistoryHeading: {
+        ja: '',
+        bilingual: '',
+        en: 'Past Drills & Feedback History'
+      },
+      coachHistoryDesc: {
+        ja: '',
+        bilingual: '',
+        en: 'Starred (★) items sync immediately to the student’s next calendar reminder'
+      },
+      pushBrandLabel: {
+        ja: 'CourtCue Reminder',
+        bilingual: 'CourtCue Reminder / Reminder',
+        en: 'CourtCue Pre-Session Alert'
+      },
+      pushSectionHeading: {
+        ja: 'On-court focus cues today',
+        bilingual: 'On-court focus cues today / Today’s On-Court Focus',
+        en: 'Today’s On-Court Focus'
+      },
+      evTitleLabel: { ja: '', bilingual: '', en: 'Event Title' },
+      evDateLabel: { ja: '', bilingual: '', en: 'Date' },
+      evTimeLabel: { ja: '', bilingual: '', en: 'Start Time' },
+      evTypeLabel: { ja: '', bilingual: '', en: 'Session Type' },
+      evLeadLabel: { ja: '', bilingual: '', en: 'Reminder Timing' },
+      evLocLabel: { ja: '', bilingual: '', en: 'Court / Location' },
+      playerEnPreviewTitle: {
+        ja: '',
+        bilingual: '',
+        en: 'English Translation Preview (editable before saving)'
+      },
+      coachEnPreviewTitle: {
+        ja: '',
+        bilingual: '',
+        en: 'English Translation Preview (used for bilingual view & sharing)'
+      }
+    };
+
+    const META_TRANSLATIONS = {};
+
+    function t(key) {
+      const entry = UI_I18N[key];
+      if (!entry) return '';
+      return entry[state.langMode] || entry.ja;
+    }
+
+    function tMeta(jaText) {
+      const en = META_TRANSLATIONS[jaText];
+      if (!en) return jaText;
+      if (state.langMode === 'en') return en;
+      if (state.langMode === 'bilingual') return `${jaText} / ${en}`;
+      return jaText;
+    }
+
+    function tMetaShort(jaText) {
+      const en = META_TRANSLATIONS[jaText];
+      if (!en) return jaText;
+      if (state.langMode === 'en') return en;
+      if (state.langMode === 'bilingual') return `${jaText} (${en})`;
+      return jaText;
+    }
+
+    function applyUiTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (val) el.textContent = val;
+      });
+      const pracBtn = document.getElementById('reminderPracticeModeBtn');
+      const matchBtn = document.getElementById('reminderMatchModeBtn');
+      if (pracBtn && matchBtn) {
+        pracBtn.textContent = state.langMode === 'en' ? 'Practice' : (state.langMode === 'bilingual' ? ' / Practice' : 'Practice');
+        matchBtn.textContent = state.langMode === 'en' ? 'Match (TOP3)' : (state.langMode === 'bilingual' ? ' / Match' : '(TOP3)');
+      }
+      const ackBtn = document.getElementById('pushAckBtn');
+      if (ackBtn) {
+        ackBtn.textContent = state.langMode === 'en' ? 'Got it → Checklist' : (state.langMode === 'bilingual' ? ' / Open Checklist' : 'Got it → Checklist');
+      }
+    }
+
+    const CATEGORY_STYLES = {
+      'Forehand': { en: 'Forehand', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-600' },
+      'Serve': { en: 'Serve', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200', dot: 'bg-sky-600' },
+      'Topspin': { en: 'Topspin', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-500' },
+      'Backhand': { en: 'Backhand', bg: 'bg-indigo-50', text: 'text-indigo-800', border: 'border-indigo-200', dot: 'bg-indigo-600' },
+      'Slice': { en: 'Slice', bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200', dot: 'bg-teal-600' },
+      'Volley': { en: 'Volley', bg: 'bg-violet-50', text: 'text-violet-800', border: 'border-violet-200', dot: 'bg-violet-600' },
+      'Other': { en: 'Other', bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200', dot: 'bg-slate-500' }
+    };
+
+    const EXACT_JA_TO_EN = {};
+
+    function isMostlyEnglish(text) {
+      const ascii = (text.match(/[A-Za-z]/g) || []).length;
+      const jp = (text.match(/[\u3040-\u30ff\u4e00-\u9faf]/g) || []).length;
+      return ascii > 0 && jp === 0;
+    }
+
+    function translateTennisJaToEn(rawLine) {
+      return (rawLine || '').trim();
+    }
+
+    function translateBlockJaToEn(rawBlock) {
+      return rawBlock
+        .split(/[\n。]+/)
+        .map(s => s.replace(/^[\s•\-\*]+/, '').trim())
+        .filter(s => s.length >= 2)
+        .map(line => translateTennisJaToEn(line))
+        .join('\n');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Copy failed. Please select the text and copy manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getCategoryLabel(cat) {
+      const en = (CATEGORY_STYLES[cat] && CATEGORY_STYLES[cat].en) || 'General';
+      if (state.langMode === 'en') return en;
+      if (state.langMode === 'bilingual') return `${cat} / ${en}`;
+      return cat;
+    }
+
+    function getCueDisplay(cue) {
+      const en = cue.en || translateTennisJaToEn(cue.text);
+      if (state.langMode === 'en') {
+        return { main: en, sub: '' };
+      }
+      if (state.langMode === 'bilingual') {
+        return { main: cue.text, sub: en !== cue.text ? en : '' };
+      }
+      return { main: cue.text, sub: '' };
+    }
+
+    function getDrillDisplay(drill) {
+      const en = translateTennisJaToEn(drill);
+      if (state.langMode === 'en') return en;
+      if (state.langMode === 'bilingual' && en !== drill) return `${drill} (${en})`;
+      return drill;
+    }
+
+    const GRAND_SLAM_THEMES = {
+      wimbledon: {
+        id: 'wimbledon',
+        nameJa: 'Wimbledon (Grass)',
+        nameEn: 'Wimbledon (Grass)',
+        descJa: 'Championship Lawn Green × Optic Lime',
+        descEn: 'Championship Lawn Green × Optic Lime',
+        start: '#0B3D2E',
+        mid: '#125842',
+        end: '#2A1D4E',
+        accent: '#D2F84D',
+        accentText: '#0B3D2E',
+        swatches: ['#0B3D2E', '#4A1D6B', '#D2F84D']
+      },
+      rolandgarros: {
+        id: 'rolandgarros',
+        nameJa: 'Roland-Garros (Clay)',
+        nameEn: 'Roland-Garros (Clay)',
+        descJa: 'Terre Battue Clay × Classic Navy',
+        descEn: 'Terre Battue Clay × Classic Navy',
+        start: '#9C3B1C',
+        mid: '#B84A27',
+        end: '#1E2D4A',
+        accent: '#F7D774',
+        accentText: '#4A1909',
+        swatches: ['#B84A27', '#1E2D4A', '#F7D774']
+      },
+      usopen: {
+        id: 'usopen',
+        nameJa: 'US Open (Hard Court)',
+        nameEn: 'US Open (Hard Court)',
+        descJa: 'Flushing Meadows Royal Blue × Night Yellow',
+        descEn: 'Flushing Meadows Royal Blue × Night Yellow',
+        start: '#0B2F6B',
+        mid: '#12499E',
+        end: '#1A5DC2',
+        accent: '#E6FF3B',
+        accentText: '#0B2F6B',
+        swatches: ['#0B2F6B', '#1A5DC2', '#E6FF3B']
+      },
+      australianopen: {
+        id: 'australianopen',
+        nameJa: 'Australian Open (Melbourne Blue)',
+        nameEn: 'Australian Open (Melbourne Blue)',
+        descJa: 'Melbourne Sky Blue × Crisp Aqua',
+        descEn: 'Melbourne Sky Blue × Crisp Aqua',
+        start: '#005A9C',
+        mid: '#0077C8',
+        end: '#0093D0',
+        accent: '#A8F9FF',
+        accentText: '#003E6B',
+        swatches: ['#005A9C', '#0093D0', '#A8F9FF']
+      }
+    };
+
+    function applyDesignTheme() {
+      const theme = GRAND_SLAM_THEMES[state.design.grandSlamTheme] || GRAND_SLAM_THEMES.wimbledon;
+      const root = document.documentElement;
+      root.style.setProperty('--gs-start', theme.start);
+      root.style.setProperty('--gs-mid', theme.mid);
+      root.style.setProperty('--gs-end', theme.end);
+      root.style.setProperty('--gs-accent', theme.accent);
+      root.style.setProperty('--gs-accent-text', theme.accentText);
+      root.style.setProperty('--gs-primary', theme.start);
+      if (state.design.displayMode === 'dark') {
+        document.body.classList.add('dark-display');
+      } else {
+        document.body.classList.remove('dark-display');
+      }
+    }
+
+    function getDefaultState() {
+      return {
+        mode: 'player',
+        coachLinkToken: 'ft-1214-k8x9',
+        coachLinkMode: false,
+        coachLinkLocked: false,
+        langMode: 'en',
+        accountTab: 'personal',
+        activeStudentId: 'fumika',
+        goal: 'Build groundstroke consistency and reliable serve accuracy for 3.5+ match play',
+        connections: {
+          apple: { connected: false, email: '' },
+          google: { connected: true, email: 'fumika.tei@gmail.com' },
+          outlook: { connected: false, email: '' }
+        },
+        design: {
+          displayMode: 'light',
+          grandSlamTheme: 'wimbledon'
+        },
+        selectedCategory: 'All',
+        reminderMode: 'practice',
+        selectedEventId: 'ev-1',
+        students: [
+          {
+            id: 'fumika',
+            name: 'Fumika Tei',
+            initials: 'FT',
+            level: 'Level 3.0–3.6',
+            racket: 'Wilson Defy 100',
+            isRealData: true,
+            events: [
+              {
+                id: 'ev-1',
+                title: 'Private Lesson (90 min)',
+                date: '2026-12-17',
+                time: '19:30',
+                type: 'Practice',
+                location: 'Singapore Court (Sample)',
+                leadTime: '2h before'
+              },
+              {
+                id: 'ev-2',
+                title: 'Singapore Ladder Match',
+                date: '2026-12-20',
+                time: '09:00',
+                type: 'Match',
+                location: 'Kallang Tennis Hub (Sample)',
+                leadTime: 'Night before 21:00'
+              }
+            ],
+            sessions: [
+              {
+                id: 'sess-20261214',
+                date: '2026/12/14',
+                source: 'Imported from Google Keep Tennis Note (2026/12/14)',
+                drills: [
+                  'Forehand unit turn & contact point adjustment',
+                  'Topspin low-to-high swing path drill',
+                  'Volley firm wrist & forward body step',
+                  'Serve relaxed wrist & smooth swing check'
+                ],
+                cues: [
+                  { id: 'c1', category: 'Forehand', text: 'Take the arm back early (unit turn)', en: 'Take the arm back early (unit turn)', pinned: true, checked: false },
+                  { id: 'c2', category: 'Forehand', text: 'Pull the arm back and lift the elbow', en: 'Pull the arm back and lift the elbow', pinned: true, checked: false },
+                  { id: 'c3', category: 'Forehand', text: 'Avoid stepping back; hold your court position', en: 'Avoid stepping back; hold your court position', pinned: false, checked: false },
+                  { id: 'c4', category: 'Serve', text: 'Keep the wrist relaxed through the swing', en: 'Keep the wrist relaxed through the swing', pinned: true, checked: false },
+                  { id: 'c5', category: 'Topspin', text: 'Brush low to high to generate topspin', en: 'Brush low to high to generate topspin', pinned: false, checked: false },
+                  { id: 'c6', category: 'Volley', text: 'Keep the wrist firm and straight without breaking it', en: 'Keep the wrist firm and straight without breaking it', pinned: false, checked: false },
+                  { id: 'c7', category: 'Volley', text: 'Step forward with your body to meet the ball', en: 'Step forward with your body to meet the ball', pinned: false, checked: false }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'kenji',
+            name: 'Kenji S. (Demo)',
+            initials: 'KS',
+            level: 'Level 3.5',
+            racket: 'Babolat Pure Aero',
+            isRealData: false,
+            events: [
+              {
+                id: 'ev-k1',
+                title: 'Group Practice (Doubles)',
+                date: '2026-12-18',
+                time: '20:00',
+                type: 'Practice',
+                location: 'East Coast Court (Demo)',
+                leadTime: '2h before'
+              }
+            ],
+            sessions: [
+              {
+                id: 'sess-k1',
+                date: '2026/12/11',
+                source: 'Coach 30-Sec Voice Memo (Demo)',
+                drills: [
+                  '20-ball crosscourt rally consistency challenge',
+                  'Second serve topspin drill'
+                ],
+                cues: [
+                  { id: 'kc1', category: 'Serve', text: 'Toss above the head on second serve to add topspin', en: 'Toss above the head on second serve to add topspin', pinned: true, checked: false },
+                  { id: 'kc2', category: 'Volley', text: 'Time your split step earlier at the net', en: 'Time your split step earlier at the net', pinned: true, checked: false }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+            parsed.langMode = 'en';
+            if (!parsed.accountTab) parsed.accountTab = 'personal';
+            if (!parsed.coachLinkToken) parsed.coachLinkToken = 'ft-1214-k8x9';
+            if (parsed.mode === 'coach') parsed.mode = 'player';
+            if (typeof parsed.goal !== 'string') parsed.goal = getDefaultState().goal;
+            if (!parsed.connections) parsed.connections = getDefaultState().connections;
+            if (!parsed.design) parsed.design = getDefaultState().design;
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      return getDefaultState();
+    }
+
+    let state = loadState();
+
+    function saveState(skipCloudPush) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      if (!skipCloudPush && typeof scheduleCloudPush === 'function') {
+        scheduleCloudPush();
+      }
+    }
+
+    function getStudent(id) {
+      return state.students.find(s => s.id === id) || state.students[0];
+    }
+
+    function getPlayerStudent() {
+      return getStudent('fumika');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function getLocalDateParts(dateObj) {
+      const d = dateObj instanceof Date ? dateObj : new Date();
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return {
+        y: d.getFullYear(),
+        m: pad2(d.getMonth() + 1),
+        day: pad2(d.getDate()),
+        hh: pad2(d.getHours()),
+        mm: pad2(d.getMinutes()),
+        isoDate: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
+        slashDate: `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`,
+        time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
+        weekday: days[d.getDay()]
+      };
+    }
+    function getLocalDateTimeLabel(suffix) {
+      const lp = getLocalDateParts(new Date());
+      return suffix ? `${lp.slashDate} ${lp.time} (${suffix})` : `${lp.slashDate} ${lp.time}`;
+    }
+    function syncDefaultEventInputs() {
+      const now = new Date();
+      const nextHour = new Date(now.getTime());
+      nextHour.setMinutes(0, 0, 0);
+      nextHour.setHours(now.getHours() + 1);
+      const lp = getLocalDateParts(nextHour);
+      const de = document.getElementById('eventDateInput');
+      const te = document.getElementById('eventTimeInput');
+      if (de) de.value = lp.isoDate;
+      if (te) te.value = lp.time;
+    }
+
+    function formatDateJP(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return `${Number(parts[1])}/${Number(parts[2])} (${days[d.getDay()]})`;
+    }
+
+    function getAllCues(student) {
+      const list = [];
+      student.sessions.forEach(sess => {
+        sess.cues.forEach(cue => {
+          list.push({ ...cue, sessionId: sess.id, sessionDate: sess.date });
+        });
+      });
+      return list;
+    }
+
+    function getPinnedCues(student, limitForMatch) {
+      const all = getAllCues(student).filter(c => c.pinned);
+      if (limitForMatch) {
+        return all.slice(0, 3);
+      }
+      return all;
+    }
+
+    function parseTennisMemo(rawText, autoPin, customEnBlock) {
+      const lines = (rawText || '')
+        .split(/[\n]+/)
+        .map(s => s.replace(/^[\s•\-\*]+/, '').trim())
+        .filter(s => s.length >= 2);
+      const cues = [];
+      const drills = [];
+      let currentCat = 'Other';
+      lines.forEach((line, idx) => {
+        const lower = line.toLowerCase();
+        if (/forehand/.test(lower)) currentCat = 'Forehand';
+        else if (/backhand/.test(lower)) currentCat = 'Backhand';
+        else if (/slice/.test(lower)) currentCat = 'Slice';
+        else if (/serve|toss/.test(lower)) currentCat = 'Serve';
+        else if (/topspin|spin/.test(lower)) currentCat = 'Topspin';
+        else if (/volley|net/.test(lower)) currentCat = 'Volley';
+        if (/drill|rally|challenge/.test(lower) && line.length <= 48) drills.push(line);
+        cues.push({
+          id: 'cue-' + Date.now() + '-' + idx,
+          category: currentCat,
+          text: line,
+          en: line,
+          pinned: autoPin ? idx < 3 : false,
+          checked: false
+        });
+      });
+      return { cues, drills };
+    }
+
+    function buildEnglishShareText(student) {
+      const latest = student.sessions[0];
+      const pinned = getPinnedCues(student, false);
+      const all = getAllCues(student);
+      const lines = [
+        `CourtCue Tennis Notes — ${student.name} (${latest ? latest.date : '2026/12/14'})`,
+        ''
+      ];
+      if (pinned.length > 0) {
+        lines.push('★ Next Session Focus Cues:');
+        pinned.forEach(c => {
+          const catEn = (CATEGORY_STYLES[c.category] && CATEGORY_STYLES[c.category].en) || 'General';
+          lines.push(`- [${catEn}] ${c.en || translateTennisJaToEn(c.text)}`);
+        });
+        lines.push('');
+      }
+      lines.push('All Feedback Notes:');
+      const grouped = {};
+      all.forEach(c => {
+        const catEn = (CATEGORY_STYLES[c.category] && CATEGORY_STYLES[c.category].en) || 'General';
+        if (!grouped[catEn]) grouped[catEn] = [];
+        grouped[catEn].push(c.en || translateTennisJaToEn(c.text));
+      });
+      Object.keys(grouped).forEach(catEn => {
+        lines.push(`## ${catEn}`);
+        grouped[catEn].forEach(t => lines.push(`• ${t}`));
+      });
+      return lines.join('\n');
+    }
+
+    function openPushPreview() {
+      const student = getPlayerStudent();
+      const event = student.events.find(e => e.id === state.selectedEventId) || student.events[0];
+      const pinned = getPinnedCues(student, state.reminderMode === 'match');
+
+      document.getElementById('pushTimingBadge').textContent = event ? tMetaShort(event.leadTime) : tMetaShort('2h before');
+      document.getElementById('pushTitle').textContent = event
+        ? `${formatDateJP(event.date)} ${event.time} ${tMetaShort(event.title)}`
+        : 'Next Tennis Session';
+      document.getElementById('pushMeta').textContent = event && event.location
+        ? `📍 ${event.location}`
+        : 'CourtCue Session Reminder';
+
+      const listEl = document.getElementById('pushCueList');
+      if (pinned.length === 0) {
+        listEl.innerHTML = '<li class="text-emerald-200/80">No focus cues pinned yet (turn on Alert ON from the list).</li>';
+      } else {
+        listEl.innerHTML = pinned.map(c => {
+          const disp = getCueDisplay(c);
+          return `
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 text-[#D2F84D] font-bold">●</span>
+              <div>
+                <span><strong class="text-[#D2F84D]">[${escapeHtml(getCategoryLabel(c.category))}]</strong> ${escapeHtml(disp.main)}</span>
+                ${disp.sub ? `<p class="text-[11px] text-emerald-200/85 mt-0.5">${escapeHtml(disp.sub)}</p>` : ''}
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('pushOverlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderPlayerView() {
+      const student = getPlayerStudent();
+      const latestSession = student.sessions[0];
+      document.getElementById('playerNameDisplay').textContent = student.name;
+      document.getElementById('playerAvatarBadge').textContent = student.initials;
+      document.getElementById('playerLevelDisplay').textContent = student.level;
+      const goalEl = document.getElementById('playerGoalDisplay');
+      if (state.goal && state.goal.trim()) {
+        const goalPrefix = state.langMode === 'en' ? 'Goal:' : '';
+        goalEl.innerHTML = `<i data-lucide="target" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i><span><strong>${goalPrefix}</strong> ${escapeHtml(state.goal)}</span>`;
+        goalEl.classList.remove('hidden');
+      } else {
+        goalEl.classList.add('hidden');
+      }
+      const allCues = getAllCues(student);
+
+      if (!student.events.find(e => e.id === state.selectedEventId) && student.events.length > 0) {
+        state.selectedEventId = student.events[0].id;
+      }
+      const activeEvent = student.events.find(e => e.id === state.selectedEventId) || null;
+
+      const pracBtn = document.getElementById('reminderPracticeModeBtn');
+      const matchBtn = document.getElementById('reminderMatchModeBtn');
+      if (state.reminderMode === 'practice') {
+        pracBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition-all bg-[#D2F84D] text-[#0B3D2E]';
+        matchBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition-all text-emerald-100 hover:text-white';
+      } else {
+        pracBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition-all text-emerald-100 hover:text-white';
+        matchBtn.className = 'px-2.5 py-1 rounded-md font-semibold transition-all bg-[#D2F84D] text-[#0B3D2E]';
+      }
+
+      const activeEventBox = document.getElementById('activeEventBox');
+      if (activeEvent) {
+        activeEventBox.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${activeEvent.type === 'Match' ? 'bg-amber-400/25 text-amber-200' : 'bg-[#D2F84D]/25 text-[#D2F84D]'}">${escapeHtml(tMetaShort(activeEvent.type))}</span>
+                <span class="text-xs font-semibold text-emerald-100">${formatDateJP(activeEvent.date)} ${escapeHtml(activeEvent.time)}</span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1">${escapeHtml(tMetaShort(activeEvent.title))}</p>
+              <p class="text-[11px] text-emerald-200/80 mt-0.5">${escapeHtml(tMetaShort(activeEvent.location || 'Location TBD'))}</p>
+            </div>
+            <span class="text-[11px] font-semibold bg-black/25 px-2.5 py-1 rounded-lg text-emerald-100 shrink-0">${escapeHtml(tMetaShort(activeEvent.leadTime))}</span>
+          </div>
+        `;
+      } else {
+        activeEventBox.innerHTML = '<p class="text-xs text-emerald-100">Add a tennis session from the schedule below.</p>';
+      }
+
+      const pinnedCues = getPinnedCues(student, state.reminderMode === 'match');
+      document.getElementById('pinnedCountBadge').textContent =
+        state.reminderMode === 'match'
+          ? (state.langMode === 'en' ? `Match TOP ${pinnedCues.length}` : state.langMode === 'bilingual' ? `TOP ${pinnedCues.length} / Match` : ` TOP ${pinnedCues.length}`)
+          : (state.langMode === 'en' ? `${pinnedCues.length} Pinned` : state.langMode === 'bilingual' ? ` ${pinnedCues.length} / Pinned` : ` ${pinnedCues.length}`);
+
+      const previewList = document.getElementById('reminderCuePreviewList');
+      if (pinnedCues.length === 0) {
+        previewList.innerHTML = '<li class="text-xs text-emerald-200/80 bg-white/5 rounded-xl p-3">Turn on Alert ON on any focus cue to preview it here.</li>';
+      } else {
+        previewList.innerHTML = pinnedCues.map(c => {
+          const disp = getCueDisplay(c);
+          return `
+            <li class="bg-white/10 border border-white/10 rounded-xl px-3 py-2 flex items-start gap-2.5 text-xs">
+              <span class="text-[10px] font-bold bg-[#D2F84D] text-[#0B3D2E] px-2 py-0.5 rounded-md shrink-0 mt-0.5">${escapeHtml(getCategoryLabel(c.category))}</span>
+              <div class="min-w-0">
+                <p class="text-white leading-relaxed">${escapeHtml(disp.main)}</p>
+                ${disp.sub ? `<p class="text-[11px] text-emerald-200/85 mt-0.5">${escapeHtml(disp.sub)}</p>` : ''}
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      const eventListEl = document.getElementById('calendarEventList');
+      if (student.events.length === 0) {
+        eventListEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No scheduled sessions yet. Click Add Event to add one.</p>';
+      } else {
+        eventListEl.innerHTML = student.events.map(ev => {
+          const isSelected = ev.id === state.selectedEventId;
+          return `
+            <div class="group rounded-xl border p-3 transition-all cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'border-emerald-600 bg-emerald-50/70 shadow-sm' : 'border-slate-200 hover:border-emerald-300 bg-white'}" data-select-event="${ev.id}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ev.type === 'Match' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(tMetaShort(ev.type))}</span>
+                  <span class="text-xs font-bold text-slate-700">${formatDateJP(ev.date)} ${escapeHtml(ev.time)}</span>
+                  <span class="text-[10px] text-slate-500">${escapeHtml(tMetaShort(ev.leadTime))}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold truncate mt-1 ${ev.editedByCoach ? 'text-rose-600' : 'text-slate-900'}">${ev.editedByCoach ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded mr-1">${state.langMode === 'en' ? 'Coach' : ''}</span>` : ''}${escapeHtml(tMetaShort(ev.title))}</p>
+              </div>
+              <button type="button" data-delete-event="${ev.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 shrink-0" title="Delete event">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('playerSessionMeta').textContent = latestSession
+        ? (state.langMode === 'en' ? `Updated: ${latestSession.date} (${tMeta(latestSession.source)})` : state.langMode === 'bilingual' ? ` / Updated: ${latestSession.date} — ${tMeta(latestSession.source)}` : `${latestSession.date}${latestSession.source}`)
+        : 'No session records yet';
+
+      const checkedCount = allCues.filter(c => c.checked).length;
+      document.getElementById('checkedProgressBadge').textContent = state.langMode === 'en' ? `Done ${checkedCount} / ${allCues.length}` : state.langMode === 'bilingual' ? ` / Done ${checkedCount}/${allCues.length}` : ` ${checkedCount} / ${allCues.length}`;
+
+      const categories = ['All', 'Forehand', 'Serve', 'Topspin', 'Volley', 'Other'];
+      const presentCats = categories.filter(cat => cat === 'All' || allCues.some(c => c.category === cat));
+      document.getElementById('categoryFilterBar').innerHTML = presentCats.map(cat => {
+        const active = state.selectedCategory === cat;
+        const label = cat === 'All' ? (state.langMode === 'en' ? 'All' : 'All') : getCategoryLabel(cat);
+        return `
+          <button type="button" data-filter-cat="${cat}" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${active ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'}">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+
+      const filteredCues = state.selectedCategory === 'All'
+        ? allCues
+        : allCues.filter(c => c.category === state.selectedCategory);
+
+      const grouped = {};
+      filteredCues.forEach(cue => {
+        if (!grouped[cue.category]) grouped[cue.category] = [];
+        grouped[cue.category].push(cue);
+      });
+
+      const cardsEl = document.getElementById('playerCueCards');
+      const catKeys = Object.keys(grouped);
+      if (catKeys.length === 0) {
+        cardsEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No focus cues yet.</p>';
+      } else {
+        cardsEl.innerHTML = catKeys.map(cat => {
+          const style = CATEGORY_STYLES[cat] || CATEGORY_STYLES['Other'];
+          return `
+            <div class="rounded-xl border ${style.border} overflow-hidden">
+              <div class="${style.bg} px-3.5 py-2 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                  <h4 class="text-xs font-bold ${style.text}">${escapeHtml(getCategoryLabel(cat))}</h4>
+                </div>
+                <span class="text-[11px] font-medium ${style.text} opacity-80">${grouped[cat].length} ${grouped[cat].length === 1 ? 'item' : 'items'}</span>
+              </div>
+              <div class="divide-y divide-slate-100 bg-white">
+                ${grouped[cat].map(cue => {
+                  const disp = getCueDisplay(cue);
+                  const isCoachEdited = Boolean(cue.editedByCoach);
+                  const textCls = cue.checked
+                    ? (isCoachEdited ? 'line-through text-rose-400' : 'line-through text-slate-400')
+                    : (isCoachEdited ? 'text-rose-600 font-bold' : 'text-slate-800 font-medium');
+                  return `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 ${isCoachEdited ? 'bg-rose-50/50' : ''}">
+                      <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" data-toggle-check="${cue.sessionId}::${cue.id}" ${cue.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            ${isCoachEdited ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded">${state.langMode === 'en' ? 'Coach Comment' : 'Coach Comment'}</span>` : ''}
+                            <p class="text-xs sm:text-sm leading-snug ${textCls}">${escapeHtml(disp.main)}</p>
+                          </div>
+                          ${disp.sub ? `<p class="text-xs ${isCoachEdited ? 'text-rose-500' : 'text-emerald-700/90'} mt-0.5 leading-snug ${cue.checked ? 'line-through opacity-60' : ''}">${escapeHtml(disp.sub)}</p>` : ''}
+                          <span class="text-[10px] text-slate-400">${escapeHtml(cue.sessionDate)}</span>
+                        </div>
+                      </label>
+                      <div class="flex items-center gap-1.5 shrink-0">
+
+                        ${state.coachLinkMode ? `<button type="button" data-coach-edit-cue="${cue.sessionId}::${cue.id}" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1 whitespace-nowrap"><i data-lucide="pen-line" class="w-3 h-3"></i><span>${state.langMode === 'en' ? 'Edit' : 'Edit'}</span></button>` : ''}
+                        <button type="button" data-toggle-pin="${cue.sessionId}::${cue.id}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1 whitespace-nowrap ${cue.pinned ? 'bg-[#D2F84D]/40 border-[#9CC71B] text-[#0B3D2E]' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-emerald-300'}">
+                          <i data-lucide="bell" class="w-3 h-3"></i>
+                          <span>${cue.pinned ? 'Alert ON' : 'Add Alert'}</span>
+                        </button>
+                        <button type="button" data-delete-cue="${cue.sessionId}::${cue.id}" title="Delete memo" aria-label="Delete memo" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition-colors">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const coachCues = allCues.filter(c => c.editedByCoach);
+      const recentWrap = document.getElementById('recentCoachFbWrapper');
+      const recentList = document.getElementById('recentCoachFbList');
+      if (coachCues.length > 0) {
+        recentWrap.classList.remove('hidden');
+        recentList.innerHTML = coachCues.slice(0, 5).map(c => {
+          const disp = getCueDisplay(c);
+          return `
+            <li class="text-xs bg-rose-50/70 border border-rose-200/80 rounded-xl px-3 py-2 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded mr-1.5">${escapeHtml(getCategoryLabel(c.category))}</span>
+                <span class="text-rose-700 font-semibold">${escapeHtml(disp.main)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] text-rose-400">${escapeHtml(c.sessionDate)}</span>
+                <button type="button" data-delete-cue="${c.sessionId}::${c.id}" title="Delete comment" aria-label="Delete comment" class="p-1 rounded-md text-rose-400 hover:text-rose-700 hover:bg-rose-100 transition-colors">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join('');
+      } else {
+        recentWrap.classList.add('hidden');
+      }
+
+      const isCoachLink = Boolean(state.coachLinkMode);
+      const clBanner = document.getElementById('coachLinkActiveBanner');
+      const exitBtnLocked = document.getElementById('exitCoachLinkPreviewBtn');
+      if (exitBtnLocked) exitBtnLocked.classList.toggle('hidden', Boolean(state.coachLinkLocked));
+      if (clBanner) clBanner.classList.toggle('hidden', !isCoachLink);
+      const clText = document.getElementById('coachLinkActiveText');
+      if (clText) {
+        clText.textContent = state.langMode === 'en'
+          ? 'Coach Magic Link View (No Signup): Review notes, pin top cues, or add red-highlighted feedback below.'
+          : '★';
+      }
+      const exitBtn = document.getElementById('exitCoachLinkPreviewBtn');
+      if (exitBtn) exitBtn.textContent = state.langMode === 'en' ? 'Back to Player View' : '';
+
+      // Hide player-only navigation, calendar, and student memo input when in Coach Link mode
+      const navTabs = document.getElementById('mainNavTabs');
+      const profActions = document.getElementById('playerProfileActions');
+      const calCol = document.getElementById('playerCalendarCol');
+      const fbCol = document.getElementById('playerFeedbackCol');
+      const mainGrid = document.getElementById('playerMainGrid');
+
+      if (navTabs) navTabs.classList.toggle('hidden', isCoachLink);
+      if (profActions) profActions.classList.toggle('hidden', isCoachLink);
+      if (calCol) calCol.classList.toggle('hidden', isCoachLink);
+      const coachFbSec = document.getElementById('coachFeedbackSection');
+      if (coachFbSec) coachFbSec.classList.toggle('hidden', !isCoachLink);
+      const playerNoteCard = document.getElementById('playerNoteInputCard');
+      if (playerNoteCard) playerNoteCard.classList.toggle('hidden', isCoachLink);
+      if (fbCol) {
+        fbCol.className = isCoachLink ? 'lg:col-span-12 max-w-3xl mx-auto w-full space-y-5' : 'lg:col-span-7 space-y-5';
+      }
+      if (mainGrid) {
+        mainGrid.className = isCoachLink ? 'grid grid-cols-1 gap-5 items-start' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start';
+      }
+    }
+
+    function renderAccountView() {
+      const student = getPlayerStudent();
+      const theme = GRAND_SLAM_THEMES[state.design.grandSlamTheme] || GRAND_SLAM_THEMES.wimbledon;
+      document.getElementById('accActiveThemePill').textContent =
+        state.langMode === 'en' ? theme.nameEn : theme.nameJa;
+
+      // Sub-menu active styles & panel visibility
+      const tabs = [
+        { id: 'personal', btn: 'accNavPersonalBtn', panel: 'accPanelPersonal' },
+        { id: 'external', btn: 'accNavExternalBtn', panel: 'accPanelExternal' },
+        { id: 'design', btn: 'accNavDesignBtn', panel: 'accPanelDesign' }
+      ];
+      tabs.forEach(tb => {
+        const isActive = state.accountTab === tb.id;
+        const btnEl = document.getElementById(tb.btn);
+        const panelEl = document.getElementById(tb.panel);
+        if (isActive) {
+          btnEl.className = 'w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm';
+          panelEl.classList.remove('hidden');
+        } else {
+          btnEl.className = 'w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 border border-transparent font-semibold text-xs sm:text-sm';
+          panelEl.classList.add('hidden');
+        }
+      });
+
+      // 0. Zero-Signup Coach Link URL
+      const accLinkEl = document.getElementById('accMagicLinkUrlInput');
+      if (accLinkEl) accLinkEl.value = getCoachMagicUrl();
+      const accBadge = document.getElementById('accLinkStatusBadge');
+      if (accBadge) accBadge.textContent = state.langMode === 'en' ? 'Active' : '';
+
+      // 1. Personal Info fields
+      document.getElementById('accNameInput').value = student.name;
+      const levelSel = document.getElementById('accLevelSelect');
+      const hasOpt = Array.from(levelSel.options).some(o => o.value === student.level);
+      if (!hasOpt) {
+        const opt = document.createElement('option');
+        opt.value = student.level;
+        opt.textContent = student.level;
+        levelSel.appendChild(opt);
+      }
+      levelSel.value = student.level;
+      document.getElementById('accGoalInput').value = state.goal || '';
+
+      // 2. External Account Connections (Apple, Google, Outlook)
+      const providers = [
+        {
+          key: 'apple',
+          name: 'Apple',
+          subJa: 'Sync Apple Calendar & Reminders',
+          subEn: 'Sync Apple Calendar & Reminders',
+          badgeBg: 'bg-slate-900 text-white',
+          icon: 'smartphone'
+        },
+        {
+          key: 'google',
+          name: 'Google',
+          subJa: 'Sync Google Calendar & Google Keep Notes',
+          subEn: 'Sync Google Calendar & Google Keep Notes',
+          badgeBg: 'bg-emerald-700 text-white',
+          icon: 'mail'
+        },
+        {
+          key: 'outlook',
+          name: 'Outlook',
+          subJa: 'Sync Microsoft Outlook Calendar',
+          subEn: 'Sync Microsoft Outlook Calendar',
+          badgeBg: 'bg-sky-700 text-white',
+          icon: 'calendar-range'
+        }
+      ];
+      document.getElementById('externalConnectionsList').innerHTML = providers.map(pr => {
+        const conn = state.connections[pr.key] || { connected: false };
+        const statusText = conn.connected
+          ? (state.langMode === 'en' ? 'Connected' : '')
+          : (state.langMode === 'en' ? 'Not connected' : '');
+        const btnText = conn.connected
+          ? (state.langMode === 'en' ? 'Disconnect' : '')
+          : (state.langMode === 'en' ? 'Connect' : '');
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${pr.badgeBg} flex items-center justify-center shrink-0">
+                <i data-lucide="${pr.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-bold text-slate-900">${pr.name}</p>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${conn.connected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${statusText}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${conn.connected && conn.email ? escapeHtml(conn.email) + ' — ' : ''}${state.langMode === 'en' ? pr.subEn : pr.subJa}</p>
+              </div>
+            </div>
+            <button type="button" data-toggle-conn="${pr.key}" class="text-xs font-bold px-3.5 py-2 rounded-xl border transition-all whitespace-nowrap ${conn.connected ? 'bg-white border-slate-300 text-slate-700 hover:border-rose-400 hover:text-rose-600' : 'tennis-lime border-transparent hover:brightness-95'}">
+              ${btnText}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Design: Display mode buttons
+      const lightBtn = document.getElementById('displayLightBtn');
+      const darkBtn = document.getElementById('displayDarkBtn');
+      lightBtn.className = `p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3 ${state.design.displayMode === 'light' ? 'border-emerald-600 bg-emerald-50/60 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`;
+      darkBtn.className = `p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3 ${state.design.displayMode === 'dark' ? 'border-emerald-500 bg-emerald-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`;
+
+      // 3. Design: Grand Slam Theme cards
+      document.getElementById('grandSlamThemeGrid').innerHTML = Object.values(GRAND_SLAM_THEMES).map(th => {
+        const selected = state.design.grandSlamTheme === th.id;
+        return `
+          <button type="button" data-select-theme="${th.id}" class="p-4 rounded-xl border-2 text-left transition-all ${selected ? 'border-emerald-600 shadow-md ring-2 ring-emerald-500/20' : 'border-slate-200 hover:border-slate-300'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                ${th.swatches.map(hex => `<span class="w-5 h-5 rounded-full border border-black/15 shadow-inner" style="background-color:${hex}"></span>`).join('')}
+              </div>
+              ${selected ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background-color:${th.accent};color:${th.accentText}">${state.langMode === 'en' ? 'Active' : ''}</span>` : ''}
+            </div>
+            <p class="text-sm font-bold text-slate-900">${state.langMode === 'en' ? th.nameEn : th.nameJa}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${state.langMode === 'en' ? th.descEn : th.descJa}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getCoachMagicUrl() {
+      const base = (window.location.origin && window.location.origin !== 'null')
+        ? window.location.origin + window.location.pathname
+        : 'https://courtcue.netlify.app/';
+      return `${base}?coach_link=${state.coachLinkToken}`;
+    }
+
+    function buildWhatsappCoachMsg() {
+      const student = getPlayerStudent();
+      const url = getCoachMagicUrl();
+      if (state.langMode === 'en') {
+        return `Hi Coach! Here's my quick tennis lesson recap (${student.name}). No signup needed — tap this link to add 1-2 focus cues for my next session: ${url}`;
+      }
+      return `${student.name}12！ ${url}`;
+    }
+
+    function updateRoleButtons() {}
+
+    function updateLangButtons() {}
+
+    function renderAll() {
+      state.langMode = 'en';
+      applyDesignTheme();
+      updateLangButtons();
+      applyUiTranslations();
+      const playerSec = document.getElementById('playerView');
+      const accSec = document.getElementById('accountView');
+      const pBtn = document.getElementById('modePlayerBtn');
+      const aBtn = document.getElementById('modeAccountBtn');
+
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-1.5 tab-active';
+      const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all flex items-center gap-1.5 tab-inactive';
+
+      const isAccount = state.mode === 'account';
+      playerSec.classList.toggle('hidden', isAccount);
+      accSec.classList.toggle('hidden', !isAccount);
+
+      pBtn.className = !isAccount ? activeCls : inactiveCls;
+      aBtn.className = isAccount ? activeCls : inactiveCls;
+
+      pBtn.setAttribute('aria-selected', !isAccount ? 'true' : 'false');
+      aBtn.setAttribute('aria-selected', isAccount ? 'true' : 'false');
+
+      if (!isAccount) renderPlayerView();
+      else renderAccountView();
+
+      lucide.createIcons();
+    }
+
+
+    // Delete memo / coach comment handler (top-level so it works immediately on page load)
+    document.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-cue]');
+      if (!delBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rawKey = delBtn.getAttribute('data-delete-cue') || '';
+      const [sessId, cueId] = rawKey.split('::');
+      if (!sessId || !cueId) return;
+      const student = getPlayerStudent();
+      let deleted = false;
+      student.sessions.forEach(sess => {
+        if (sess.id !== sessId) return;
+        const beforeLen = sess.cues.length;
+        sess.cues = sess.cues.filter(c => c.id !== cueId);
+        if (sess.cues.length < beforeLen) deleted = true;
+      });
+      if (!deleted) return;
+      student.sessions = student.sessions.filter(sess => sess.cues.length > 0);
+      saveState();
+      renderAll();
+      showToast('Memo deleted');
+    });
+
+
+    // Manual player note entry (no AI sort / no translate)
+    const addPlayerNoteBtn = document.getElementById('addPlayerNoteBtn');
+    const playerNoteTextInput = document.getElementById('playerNoteTextInput');
+    function handleAddPlayerNote() {
+      const textEl = document.getElementById('playerNoteTextInput');
+      const catEl = document.getElementById('playerNoteCategorySelect');
+      const pinEl = document.getElementById('playerNotePinChk');
+      if (!textEl || !catEl) return;
+      const text = textEl.value.trim();
+      if (!text) {
+        showToast('Please enter a memo first');
+        textEl.focus();
+        return;
+      }
+      const category = catEl.value || 'Other';
+      const pinned = Boolean(pinEl && pinEl.checked);
+      const student = getPlayerStudent();
+      student.sessions.unshift({
+        id: 'sess-' + Date.now(),
+        date: getLocalDateTimeLabel('Note'),
+        source: 'Player Note',
+        drills: [],
+        cues: [{
+          id: 'cue-' + Date.now(),
+          category,
+          ja: text,
+          en: text,
+          pinned,
+          checked: false,
+          editedByCoach: false
+        }]
+      });
+      textEl.value = '';
+      if (pinEl) pinEl.checked = false;
+      saveState();
+      renderAll();
+      showToast('Note added');
+    }
+    if (addPlayerNoteBtn) addPlayerNoteBtn.addEventListener('click', handleAddPlayerNote);
+    if (playerNoteTextInput) {
+      playerNoteTextInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddPlayerNote();
+        }
+      });
+    }
+
+    document.getElementById('modePlayerBtn').addEventListener('click', () => {
+      state.mode = 'player';
+      saveState();
+      renderAll();
+    });
+    document.getElementById('modeAccountBtn').addEventListener('click', () => {
+      state.mode = 'account';
+      saveState();
+      renderAll();
+    });
+
+    // Account View delegated interactions
+    document.getElementById('accountView').addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-acc-tab]');
+      if (tabBtn) {
+        state.accountTab = tabBtn.getAttribute('data-acc-tab');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const connBtn = e.target.closest('[data-toggle-conn]');
+      if (connBtn) {
+        const key = connBtn.getAttribute('data-toggle-conn');
+        if (key === 'google') {
+          if (currentSupaSession && currentSupaSession.user) {
+            handleGoogleLogout();
+          } else {
+            handleGoogleLogin();
+          }
+          return;
+        }
+        const current = state.connections[key] || { connected: false };
+        current.connected = !current.connected;
+        state.connections[key] = current;
+        saveState();
+        renderAll();
+        const label = key.charAt(0).toUpperCase() + key.slice(1);
+        showToast(current.connected
+          ? (state.langMode === 'en' ? `Connected to ${label}` : `${label} `)
+          : (state.langMode === 'en' ? `Disconnected from ${label}` : `${label} `));
+        return;
+      }
+
+      const dispBtn = e.target.closest('[data-display-mode]');
+      if (dispBtn) {
+        state.design.displayMode = dispBtn.getAttribute('data-display-mode');
+        saveState();
+        renderAll();
+        showToast(state.langMode === 'en'
+          ? `Switched to ${state.design.displayMode === 'dark' ? 'Dark' : 'Light'} display`
+          : `${state.design.displayMode === 'dark' ? '' : ''}`);
+        return;
+      }
+
+      const themeBtn = e.target.closest('[data-select-theme]');
+      if (themeBtn) {
+        const themeId = themeBtn.getAttribute('data-select-theme');
+        state.design.grandSlamTheme = themeId;
+        saveState();
+        renderAll();
+        const th = GRAND_SLAM_THEMES[themeId];
+        showToast(state.langMode === 'en'
+          ? `Applied ${th.nameEn} theme`
+          : `${th.nameJa} `);
+      }
+    });
+
+    document.getElementById('personalInfoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const student = getPlayerStudent();
+      const newName = document.getElementById('accNameInput').value.trim();
+      const newLevel = document.getElementById('accLevelSelect').value;
+      const newGoal = document.getElementById('accGoalInput').value.trim();
+      if (newName) {
+        student.name = newName;
+        const parts = newName.split(/\s+/).filter(Boolean);
+        student.initials = parts.length >= 2
+          ? (parts[0][0] + parts[1][0]).toUpperCase()
+          : newName.slice(0, 2).toUpperCase();
+      }
+      student.level = newLevel;
+      state.goal = newGoal;
+      saveState(true);
+      renderAll();
+      if (supaClient) { pushStateToSupabase().then(() => showToast('Personal info saved to database')); } else { showToast('Personal info saved locally'); }
+    });
+document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPreview);
+    document.getElementById('closePushBtn').addEventListener('click', () => {
+      document.getElementById('pushOverlay').classList.add('hidden');
+    });
+    document.getElementById('pushAckBtn').addEventListener('click', () => {
+      document.getElementById('pushOverlay').classList.add('hidden');
+      state.mode = 'player';
+      renderAll();
+    });
+
+    document.getElementById('reminderPracticeModeBtn').addEventListener('click', () => {
+      state.reminderMode = 'practice';
+      saveState();
+      renderAll();
+    });
+    document.getElementById('reminderMatchModeBtn').addEventListener('click', () => {
+      state.reminderMode = 'match';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('toggleAddEventBtn').addEventListener('click', () => {
+      document.getElementById('addEventForm').classList.toggle('hidden');
+    });
+    document.getElementById('cancelAddEventBtn').addEventListener('click', () => {
+      document.getElementById('addEventForm').classList.add('hidden');
+    });
+
+    document.getElementById('addEventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const student = getPlayerStudent();
+      const newEv = {
+        id: 'ev-' + Date.now(),
+        title: document.getElementById('eventTitleInput').value.trim(),
+        date: document.getElementById('eventDateInput').value,
+        time: document.getElementById('eventTimeInput').value,
+        type: document.getElementById('eventTypeSelect').value,
+        leadTime: document.getElementById('eventLeadSelect').value,
+        location: document.getElementById('eventLocationInput').value.trim() || 'TBD',
+        editedByCoach: false
+      };
+      if (!newEv.title) return;
+      student.events.push(newEv);
+      state.selectedEventId = newEv.id;
+      document.getElementById('addEventForm').reset();
+      syncDefaultEventInputs();
+      document.getElementById('addEventForm').classList.add('hidden');
+      saveState();
+      renderAll();
+      showToast('Tennis session added to schedule');
+    });
+
+    document.getElementById('playerView').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-event]');
+      if (delBtn) {
+        e.stopPropagation();
+        const evId = delBtn.getAttribute('data-delete-event');
+        const student = getPlayerStudent();
+        student.events = student.events.filter(ev => ev.id !== evId);
+        if (state.selectedEventId === evId) {
+          state.selectedEventId = student.events[0] ? student.events[0].id : null;
+        }
+        saveState();
+        renderAll();
+        showToast('Session removed');
+        return;
+      }
+
+      const selEv = e.target.closest('[data-select-event]');
+      if (selEv) {
+        state.selectedEventId = selEv.getAttribute('data-select-event');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const filterBtn = e.target.closest('[data-filter-cat]');
+      if (filterBtn) {
+        state.selectedCategory = filterBtn.getAttribute('data-filter-cat');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const pinBtn = e.target.closest('[data-toggle-pin]');
+      if (pinBtn) {
+        const [sessId, cueId] = pinBtn.getAttribute('data-toggle-pin').split('::');
+        const student = getPlayerStudent();
+        const sess = student.sessions.find(s => s.id === sessId);
+        if (sess) {
+          const cue = sess.cues.find(c => c.id === cueId);
+          if (cue) {
+            cue.pinned = !cue.pinned;
+            saveState();
+            renderAll();
+            showToast(cue.pinned ? 'Added to next alert' : 'Removed from next alert');
+          }
+        }
+      }
+    });
+
+    document.getElementById('playerView').addEventListener('change', (e) => {
+      const chk = e.target.closest('[data-toggle-check]');
+      if (chk) {
+        const [sessId, cueId] = chk.getAttribute('data-toggle-check').split('::');
+        const student = getPlayerStudent();
+        const sess = student.sessions.find(s => s.id === sessId);
+        if (sess) {
+          const cue = sess.cues.find(c => c.id === cueId);
+          if (cue) {
+            cue.checked = chk.checked;
+            saveState();
+            renderAll();
+          }
+        }
+      }
+    });
+
+
+    // Zero-Signup Coach Link Modal & Actions
+    function openCoachLinkModal() {
+      document.getElementById('modalMagicUrlInput').value = getCoachMagicUrl();
+      document.getElementById('modalWhatsappText').value = buildWhatsappCoachMsg();
+      document.getElementById('coachLinkModalTitle').textContent = state.langMode === 'en'
+        ? 'Share Zero-Signup Coach Link'
+        : 'Send Private Coach Link (No Signup)';
+      document.getElementById('coachLinkModalDesc').textContent = state.langMode === 'en'
+        ? 'Your coach can open this link without creating an account and add red-highlighted comments in 20 seconds.'
+        : 'Your coach opens this URL with no signup or login and can add red-highlighted comments in seconds.';
+      document.getElementById('modalCopyWaLabel').textContent = state.langMode === 'en'
+        ? 'Copy WhatsApp Message'
+        : 'Copy WhatsApp Message';
+      document.getElementById('modalPreviewCoachLabel').textContent = state.langMode === 'en'
+        ? 'Preview Coach Link View'
+        : 'Preview Coach Link View';
+      document.getElementById('coachLinkModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    document.getElementById('openCoachLinkModalBtn').addEventListener('click', openCoachLinkModal);
+    document.getElementById('closeCoachLinkModalBtn').addEventListener('click', () => {
+      document.getElementById('coachLinkModal').classList.add('hidden');
+    });
+    document.getElementById('modalCopyUrlBtn').addEventListener('click', () => {
+      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : '');
+    });
+    document.getElementById('modalCopyWhatsappBtn').addEventListener('click', () => {
+      copyTextToClipboard(buildWhatsappCoachMsg(), state.langMode === 'en' ? 'WhatsApp message copied!' : 'Copy WhatsApp Message');
+    });
+    document.getElementById('modalOpenCoachPreviewBtn').addEventListener('click', () => {
+      document.getElementById('coachLinkModal').classList.add('hidden');
+      state.mode = 'player';
+      state.coachLinkMode = true;
+      saveState();
+      renderAll();
+      const sec = document.getElementById('coachFeedbackSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('exitCoachLinkPreviewBtn').addEventListener('click', () => {
+      if (state.coachLinkLocked) return;
+      state.coachLinkMode = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('accCopyMagicLinkBtn').addEventListener('click', () => {
+      copyTextToClipboard(getCoachMagicUrl(), state.langMode === 'en' ? 'Coach Magic Link copied!' : '');
+    });
+
+    document.getElementById('accRegenMagicLinkBtn').addEventListener('click', () => {
+      const rand = Math.random().toString(36).slice(2, 6);
+      state.coachLinkToken = `ft-1218-${rand}`;
+      saveState();
+      renderAll();
+      showToast(state.langMode === 'en' ? 'Generated a new Coach Magic Link (old link revoked)' : 'URL');
+    });
+
+    // Unified View: Coach Feedback Section (below student's memo)
+    document.getElementById('fillCoachFbSampleBtn').addEventListener('click', () => {
+      document.getElementById('coachFbInput').value =
+        'Your forehand takeback with a raised elbow is looking much more consistent. Keep stepping forward against heavy balls instead of backing up. Next focus: topspin arc on the second serve.';
+    });
+
+
+    document.getElementById('addCoachFbBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('coachFbInput');
+            const autoPin = document.getElementById('coachFbAutoPinChk').checked;
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        showToast(state.langMode === 'en' ? 'Please enter coach feedback first' : 'Please enter coach feedback first');
+        return;
+      }
+      const customEn = '';
+      const { cues, drills } = parseTennisMemo(raw, autoPin, customEn);
+      if (cues.length === 0) return;
+      cues.forEach(c => { c.editedByCoach = true; });
+      const student = getPlayerStudent();
+      student.sessions.unshift({
+        id: 'sess-' + Date.now(),
+        date: getLocalDateTimeLabel('Coach FB'),
+        source: 'Coach Feedback (Magic Link)',
+        drills,
+        cues
+      });
+      inputEl.value = '';
+                  state.selectedCategory = 'All';
+      saveState();
+      renderAll();
+      showToast(state.langMode === 'en'
+        ? `Added ${cues.length} coach feedback item(s) highlighted in red`
+        : `Coach Comment${cues.length}`);
+    });
+
+    // Coach Inline Edit Modal on #playerView
+    let editingCueRef = null;
+    document.getElementById('playerView').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-coach-edit-cue]');
+      if (!editBtn) return;
+      const [sessId, cueId] = editBtn.getAttribute('data-coach-edit-cue').split('::');
+      const student = getPlayerStudent();
+      const sess = student.sessions.find(ss => ss.id === sessId);
+      if (!sess) return;
+      const cue = sess.cues.find(cc => cc.id === cueId);
+      if (!cue) return;
+      editingCueRef = { sessId, cueId };
+      document.getElementById('coachEditJaInput').value = cue.text || '';
+      document.getElementById('coachEditEnInput').value = cue.en || translateTennisJaToEn(cue.text || '');
+      document.getElementById('coachEditModal').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    function closeCoachEditModal() {
+      document.getElementById('coachEditModal').classList.add('hidden');
+      editingCueRef = null;
+    }
+    document.getElementById('closeCoachEditModalBtn').addEventListener('click', closeCoachEditModal);
+    document.getElementById('cancelCoachEditModalBtn').addEventListener('click', closeCoachEditModal);
+    document.getElementById('saveCoachEditModalBtn').addEventListener('click', () => {
+      if (!editingCueRef) return;
+      const student = getPlayerStudent();
+      const sess = student.sessions.find(ss => ss.id === editingCueRef.sessId);
+      if (!sess) return;
+      const cue = sess.cues.find(cc => cc.id === editingCueRef.cueId);
+      if (!cue) return;
+      const newJa = document.getElementById('coachEditJaInput').value.trim();
+      const newEn = document.getElementById('coachEditEnInput').value.trim();
+      if (!newJa) {
+        showToast('Please enter feedback text');
+        return;
+      }
+      cue.text = newJa;
+      cue.en = newEn || translateTennisJaToEn(newJa);
+      cue.editedByCoach = true;
+      saveState();
+      closeCoachEditModal();
+      renderAll();
+      showToast(state.langMode === 'en' ? 'Saved as Coach Comment (highlighted in red)' : 'Coach Comment');
+    });
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCoachToken = params.get('coach_link');
+      if (urlCoachToken && urlCoachToken.trim().length >= 6) {
+        state.coachLinkToken = urlCoachToken.trim();
+        state.mode = 'player';
+        state.coachLinkMode = true;
+        state.coachLinkLocked = true;
+      } else {
+        // Always open Player View when accessed without ?coach_link= param
+        state.coachLinkMode = false;
+        state.coachLinkLocked = false;
+      }
+    } catch (e) {
+      state.coachLinkMode = false;
+      state.coachLinkLocked = false;
+    }
+
+    // ==================== SUPABASE BACKEND CONFIG (HIDDEN FROM UI) ====================
+    // Supabase client configuration (public publishable key)
+    const SUPABASE_URL = 'https://yvsoapydxhuwxtfnfwkh.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable__NxGxMqZOlE4vPsFZ3MCaA_mTi1n1-R';
+    // ==================================================================================
+
+    const SUPA_CFG_KEY = 'courtcue_supabase_config_v1';
+    let supaClient = null;
+    let currentSupaSession = null;
+
+    function getActiveSupaConfig() {
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(SUPA_CFG_KEY);
+        if (raw) saved = JSON.parse(raw) || {};
+      } catch (e) {}
+      const url = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_') ? SUPABASE_URL : (saved.url || '');
+      const anonKey = SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY_HERE'
+        ? SUPABASE_ANON_KEY
+        : (saved.anonKey || '');
+      return { url: url.trim(), anonKey: anonKey.trim(), tennisOnly: saved.tennisOnly !== false };
+    }
+
+    function saveTennisFilterPref(tennisOnly) {
+      try {
+        const raw = localStorage.getItem(SUPA_CFG_KEY);
+        const saved = raw ? JSON.parse(raw) : {};
+        saved.tennisOnly = tennisOnly;
+        localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    }
+
+    let supaConfig = getActiveSupaConfig();
+
+    function initSupabaseClient() {
+      supaClient = null;
+      supaConfig = getActiveSupaConfig();
+      if (window.supabase && supaConfig.url && supaConfig.anonKey) {
+        try { supaClient = window.supabase.createClient(supaConfig.url, supaConfig.anonKey); } catch (e) {}
+      }
+      syncGoogleConnectionState();
+    }
+
+    function syncGoogleConnectionState() {
+      const calCtrls = document.getElementById('googleCalControls');
+      const filterChk = document.getElementById('tennisOnlyFilterChk');
+      if (filterChk) filterChk.checked = supaConfig.tennisOnly !== false;
+      if (currentSupaSession && currentSupaSession.user) {
+        state.connections.google = { connected: true, email: currentSupaSession.user.email || '' };
+        if (calCtrls) calCtrls.classList.remove('hidden');
+      } else {
+        state.connections.google = { connected: false, email: '' };
+        if (calCtrls) calCtrls.classList.add('hidden');
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!supaClient) initSupabaseClient();
+      if (!supaClient) {
+        showToast(state.langMode === 'en'
+          ? 'Please set SUPABASE_ANON_KEY in index.html before deploying'
+          : 'index.html  SUPABASE_ANON_KEY ');
+        return;
+      }
+      const { error } = await supaClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          scopes: 'https://www.googleapis.com/auth/calendar.readonly',
+          redirectTo: window.location.origin + window.location.pathname,
+          queryParams: { access_type: 'offline', prompt: 'consent' }
+        }
+      });
+      if (error) showToast('Google login error: ' + error.message);
+    }
+
+    async function handleGoogleLogout() {
+      if (supaClient) await supaClient.auth.signOut();
+      currentSupaSession = null;
+      syncGoogleConnectionState();
+      saveState();
+      renderAll();
+      showToast('Signed out');
+    }
+
+    async function fetchRealGoogleCalendarEvents() {
+      if (!currentSupaSession || !currentSupaSession.provider_token) {
+        showToast(state.langMode === 'en'
+          ? 'Please reconnect Google in Account settings to refresh Calendar access'
+          : 'Google');
+        return;
+      }
+      const statusEl = document.getElementById('calendarSyncStatus');
+      try {
+        const nowIso = new Date().toISOString();
+        const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&singleEvents=true&orderBy=startTime&maxResults=30`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${currentSupaSession.provider_token}` } });
+        if (!res.ok) throw new Error('Calendar API status ' + res.status);
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const tennisRegex = /tennis|lesson|match|ladder|court|rally/i;
+        const filtered = supaConfig.tennisOnly !== false
+          ? items.filter(ev => tennisRegex.test((ev.summary || '') + ' ' + (ev.description || '') + ' ' + (ev.location || '')))
+          : items;
+        const mapped = filtered.slice(0, 10).map(ev => {
+          const startRaw = (ev.start && (ev.start.dateTime || ev.start.date)) || '';
+          const title = ev.summary || 'Untitled Event';
+          const isMatch = /match|ladder|tournament/i.test(title);
+          return {
+            id: 'gcal-' + ev.id,
+            title,
+            date: startRaw.slice(0, 10),
+            time: startRaw.includes('T') ? startRaw.slice(11, 16) : '09:00',
+            type: isMatch ? 'Match' : 'Practice',
+            location: ev.location || 'Google Calendar',
+            leadTime: isMatch ? 'Night before 21:00' : '2h before'
+          };
+        });
+        const student = getPlayerStudent();
+        if (mapped.length > 0) {
+          student.events = mapped;
+          state.selectedEventId = mapped[0].id;
+          saveState();
+          renderAll();
+          if (statusEl) statusEl.textContent = state.langMode === 'en' ? `Synced ${mapped.length} live events from Google Calendar` : `Google ${mapped.length} `;
+        } else if (statusEl) {
+          statusEl.textContent = state.langMode === 'en' ? 'No matching tennis events found' : '';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function checkSupabaseSessionOnLoad() {
+      initSupabaseClient();
+      if (!supaClient) return;
+      try {
+        const { data } = await supaClient.auth.getSession();
+        if (data && data.session) {
+          currentSupaSession = data.session;
+          syncGoogleConnectionState();
+          renderAll();
+          if (currentSupaSession.provider_token) await fetchRealGoogleCalendarEvents();
+        }
+        supaClient.auth.onAuthStateChange((_event, session) => {
+          currentSupaSession = session;
+          syncGoogleConnectionState();
+          updateAuthGateUI();
+          renderAll();
+        });
+      } catch (e) {}
+    }
+
+    // ==================== 2-PHONE CLOUD SYNC (SUPABASE RPC) ====================
+    let cloudSyncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+    let lastCloudUpdatedAt = null;
+    let cloudPushTimer = null;
+    let cloudPushInFlight = false;
+
+    function updateCloudSyncBadge(status) {
+      if (status) cloudSyncStatus = status;
+      const dot = document.getElementById('cloudSyncDot');
+      const label = document.getElementById('cloudSyncLabel');
+      if (!dot || !label) return;
+      const isEn = state.langMode === 'en';
+      if (cloudSyncStatus === 'synced') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#D2F84D]';
+        label.textContent = isEn ? 'Cloud Synced' : 'Cloud Synced';
+      } else if (cloudSyncStatus === 'syncing') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse';
+        label.textContent = isEn ? 'Syncing...' : 'Syncing...';
+      } else if (cloudSyncStatus === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        label.textContent = isEn ? 'Sync Setup Needed' : 'Sync Setup Needed';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300';
+        label.textContent = isEn ? 'Local Only' : 'Local Only';
+      }
+    }
+
+    function buildCloudPayload() {
+      return {
+        students: state.students,
+        goal: state.goal,
+        connections: state.connections,
+        design: state.design,
+        selectedEventId: state.selectedEventId,
+        selectedCategory: state.selectedCategory
+      };
+    }
+
+    function applyCloudPayload(payload) {
+      if (!payload || !Array.isArray(payload.students) || payload.students.length === 0) return false;
+      state.students = payload.students;
+      if (typeof payload.goal === 'string') state.goal = payload.goal;
+      if (payload.connections && typeof payload.connections === 'object') state.connections = { ...state.connections, ...payload.connections };
+      if (payload.design && typeof payload.design === 'object') state.design = payload.design;
+      if (payload.selectedEventId) state.selectedEventId = payload.selectedEventId;
+      if (payload.selectedCategory) state.selectedCategory = payload.selectedCategory;
+      return true;
+    }
+
+    async function pushStateToSupabase() {
+      if (!supaClient || !state.coachLinkToken) return;
+      cloudPushInFlight = true;
+      updateCloudSyncBadge('syncing');
+      try {
+        const { data, error } = await supaClient.rpc('upsert_courtcue_notebook', {
+          p_token: state.coachLinkToken,
+          p_payload: buildCloudPayload()
+        });
+        if (error) {
+          console.error('Supabase push error:', error);
+          updateCloudSyncBadge('error');
+        } else {
+          if (data) lastCloudUpdatedAt = data;
+          updateCloudSyncBadge('synced');
+        }
+      } catch (err) {
+        console.error('Supabase push exception:', err);
+        updateCloudSyncBadge('error');
+      } finally {
+        cloudPushInFlight = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!supaClient || !state.coachLinkToken) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushStateToSupabase();
+      }, 350);
+    }
+
+    async function pullStateFromSupabase(opts) {
+      const options = opts || {};
+      if (!supaClient || !state.coachLinkToken) {
+        updateCloudSyncBadge('local');
+        if (options.manual) {
+          showToast(state.langMode === 'en'
+            ? 'Local-only mode: add SUPABASE_ANON_KEY in index.html to sync across phones'
+            : 'Local Onlyindex.html  SUPABASE_ANON_KEY 2');
+        }
+        return;
+      }
+      if (cloudPushInFlight && !options.manual) return;
+      if (options.manual || options.initial) updateCloudSyncBadge('syncing');
+      try {
+        const { data, error } = await supaClient.rpc('get_courtcue_notebook', {
+          p_token: state.coachLinkToken
+        });
+        if (error) {
+          console.error('Supabase pull error:', error);
+          updateCloudSyncBadge('error');
+          if (options.manual) {
+            showToast(state.langMode === 'en'
+              ? 'Run supabase_setup.sql in Supabase SQL Editor first'
+              : 'SupabaseSQL Editor supabase_setup.sql ');
+          }
+          return;
+        }
+        if (data && data.payload) {
+          const remoteTs = data.updated_at || null;
+          const isNewer = !lastCloudUpdatedAt || (remoteTs && remoteTs !== lastCloudUpdatedAt);
+          const editModalEl = document.getElementById('coachEditModal');
+          const modalOpen = editModalEl && !editModalEl.classList.contains('hidden');
+          if (isNewer && (!modalOpen || options.initial || options.manual)) {
+            const changed = applyCloudPayload(data.payload);
+            lastCloudUpdatedAt = remoteTs;
+            if (changed) {
+              saveState(true);
+              renderAll();
+              if (!options.initial) {
+                showToast(state.langMode === 'en'
+                  ? 'Synced latest updates from cloud'
+                  : '');
+              }
+            }
+          } else if (options.manual) {
+            showToast(state.langMode === 'en' ? 'Already up to date' : '');
+          }
+          updateCloudSyncBadge('synced');
+        } else {
+          // No cloud record yet for this token
+          if (!state.coachLinkMode) {
+            await pushStateToSupabase();
+          } else {
+            updateCloudSyncBadge('synced');
+            if (options.manual) {
+              showToast(state.langMode === 'en'
+                ? 'Waiting for player to open and sync first'
+                : '');
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Supabase pull exception:', err);
+        updateCloudSyncBadge('error');
+      }
+    }
+
+    function startCloudSyncPolling() {
+      if (window._cloudSyncInterval) clearInterval(window._cloudSyncInterval);
+      if (!supaClient) return;
+      window._cloudSyncInterval = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pullStateFromSupabase({ initial: false, manual: false });
+        }
+      }, 5000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && supaClient) {
+        pullStateFromSupabase({ initial: false, manual: false });
+      }
+    });
+
+    const cloudSyncBadgeBtn = document.getElementById('cloudSyncBadge');
+    if (cloudSyncBadgeBtn) {
+      cloudSyncBadgeBtn.addEventListener('click', () => {
+        pullStateFromSupabase({ initial: false, manual: true });
+      });
+    }
+
+    document.getElementById('syncGoogleCalBtn').addEventListener('click', fetchRealGoogleCalendarEvents);
+    document.getElementById('tennisOnlyFilterChk').addEventListener('change', (e) => {
+      supaConfig.tennisOnly = e.target.checked;
+      saveTennisFilterPref(supaConfig.tennisOnly);
+      fetchRealGoogleCalendarEvents();
+    });
+
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      _origRenderAll();
+      updateCloudSyncBadge();
+    };
+
+
+    async function saveAccountSectionToDb(label) {
+      saveState(true);
+      if (supaClient) {
+        await pushStateToSupabase();
+        if (cloudSyncStatus === 'synced') {
+          showToast(`${label} saved to database`);
+        } else {
+          showToast(`${label} saved locally (check Supabase SQL setup)`);
+        }
+      } else {
+        showToast(`${label} saved locally`);
+      }
+    }
+
+    const saveExternalSettingsBtn = document.getElementById('saveExternalSettingsBtn');
+    if (saveExternalSettingsBtn) {
+      saveExternalSettingsBtn.addEventListener('click', async () => {
+        renderAccountView();
+        await saveAccountSectionToDb('Connected accounts settings');
+      });
+    }
+
+    const saveDesignSettingsBtn = document.getElementById('saveDesignSettingsBtn');
+    if (saveDesignSettingsBtn) {
+      saveDesignSettingsBtn.addEventListener('click', async () => {
+        applyDesignTheme();
+        renderAccountView();
+        await saveAccountSectionToDb('Design settings');
+      });
+    }
+
+
+    // ==================== PLAYER AUTH GATE (GOOGLE + EMAIL/PASSWORD) ====================
+    let authFormMode = 'signin'; // 'signin' | 'signup'
+
+    function showAuthMessage(msg, type) {
+      const box = document.getElementById('authMessageBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = msg;
+      box.className = type === 'success'
+        ? 'mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800'
+        : 'mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-700';
+      box.classList.remove('hidden');
+    }
+
+    function setAuthFormMode(mode) {
+      authFormMode = mode === 'signup' ? 'signup' : 'signin';
+      const inBtn = document.getElementById('authTabSignIn');
+      const upBtn = document.getElementById('authTabSignUp');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const pwdEl = document.getElementById('authPasswordInput');
+      if (inBtn && upBtn) {
+        inBtn.className = authFormMode === 'signin'
+          ? 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all'
+          : 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        upBtn.className = authFormMode === 'signup'
+          ? 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all'
+          : 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+      }
+      if (submitBtn) submitBtn.textContent = authFormMode === 'signup' ? 'Create Account' : 'Sign In';
+      if (pwdEl) pwdEl.setAttribute('autocomplete', authFormMode === 'signup' ? 'new-password' : 'current-password');
+      showAuthMessage('');
+    }
+
+    function updateAuthGateUI() {
+      const gate = document.getElementById('authGateScreen');
+      const emailLbl = document.getElementById('accAuthEmailLabel');
+      const isCoachAccess = Boolean(state.coachLinkLocked);
+      const isLoggedIn = Boolean(currentSupaSession && currentSupaSession.user);
+
+      if (emailLbl) {
+        emailLbl.textContent = isLoggedIn
+          ? (currentSupaSession.user.email || 'Signed-in Player')
+          : 'Not signed in';
+      }
+      if (!gate) return;
+      // Coaches accessing via ?coach_link= ALWAYS bypass login gate
+      if (isCoachAccess || isLoggedIn || !supaClient) {
+        gate.classList.add('hidden');
+      } else {
+        gate.classList.remove('hidden');
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+    }
+
+    function generateUniqueCoachToken() {
+      const rand = Math.random().toString(36).slice(2, 8);
+      const ts = Date.now().toString(36).slice(-4);
+      return `cc-${ts}-${rand}`;
+    }
+
+    async function loadMyNotebookFromSupabase() {
+      if (!supaClient || !currentSupaSession || !currentSupaSession.user || state.coachLinkLocked) return false;
+      try {
+        const { data, error } = await supaClient.rpc('get_my_courtcue_notebook');
+        if (error) {
+          console.error('get_my_courtcue_notebook error:', error);
+          return false;
+        }
+        if (data && data.payload) {
+          if (data.coach_link_token) state.coachLinkToken = data.coach_link_token;
+          applyCloudPayload(data.payload);
+          lastCloudUpdatedAt = data.updated_at || null;
+          saveState(true);
+          renderAll();
+          updateCloudSyncBadge('synced');
+          return true;
+        } else {
+          // Brand-new account: create a fresh unique coach link token and save their initial notebook
+          state.coachLinkToken = generateUniqueCoachToken();
+          const student = getPlayerStudent();
+          if (currentSupaSession.user.user_metadata && currentSupaSession.user.user_metadata.full_name) {
+            student.name = currentSupaSession.user.user_metadata.full_name;
+          } else if (currentSupaSession.user.email) {
+            student.name = currentSupaSession.user.email.split('@')[0];
+          }
+          saveState(true);
+          await pushStateToSupabase();
+          renderAll();
+          return true;
+        }
+      } catch (e) {
+        console.error('loadMyNotebookFromSupabase exception:', e);
+        return false;
+      }
+    }
+
+    const authTabSignInEl = document.getElementById('authTabSignIn');
+    const authTabSignUpEl = document.getElementById('authTabSignUp');
+    if (authTabSignInEl) authTabSignInEl.addEventListener('click', () => setAuthFormMode('signin'));
+    if (authTabSignUpEl) authTabSignUpEl.addEventListener('click', () => setAuthFormMode('signup'));
+
+    const authGoogleBtnEl = document.getElementById('authGoogleBtn');
+    if (authGoogleBtnEl) {
+      authGoogleBtnEl.addEventListener('click', async () => {
+        showAuthMessage('');
+        await handleGoogleLogin();
+      });
+    }
+
+    const authEmailFormEl = document.getElementById('authEmailForm');
+    if (authEmailFormEl) {
+      authEmailFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supaClient) initSupabaseClient();
+        if (!supaClient) {
+          showAuthMessage('Supabase connection is not configured yet.', 'error');
+          return;
+        }
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+        const submitBtn = document.getElementById('authSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+        showAuthMessage('');
+        try {
+          if (authFormMode === 'signup') {
+            const { data, error } = await supaClient.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: window.location.origin + window.location.pathname }
+            });
+            if (error) {
+              showAuthMessage(error.message, 'error');
+            } else if (data && data.session) {
+              currentSupaSession = data.session;
+              syncGoogleConnectionState();
+              updateAuthGateUI();
+              await loadMyNotebookFromSupabase();
+              startCloudSyncPolling();
+              showToast('Account created & signed in');
+            } else {
+              showAuthMessage('Check your email to confirm your account, then sign in.', 'success');
+            }
+          } else {
+            const { data, error } = await supaClient.auth.signInWithPassword({ email, password });
+            if (error) {
+              showAuthMessage(error.message, 'error');
+            } else if (data && data.session) {
+              currentSupaSession = data.session;
+              syncGoogleConnectionState();
+              updateAuthGateUI();
+              await loadMyNotebookFromSupabase();
+              startCloudSyncPolling();
+              showToast('Signed in successfully');
+            }
+          }
+        } catch (err) {
+          showAuthMessage(err.message || 'Authentication failed', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    const signOutBtnEl = document.getElementById('signOutBtn');
+    if (signOutBtnEl) {
+      signOutBtnEl.addEventListener('click', async () => {
+        await handleGoogleLogout();
+        updateAuthGateUI();
+      });
+    }
+
+    renderAll();
+    checkSupabaseSessionOnLoad().then(async () => {
+      updateAuthGateUI();
+      if (state.coachLinkLocked) {
+        await pullStateFromSupabase({ initial: true, manual: false });
+      } else if (currentSupaSession && currentSupaSession.user) {
+        await loadMyNotebookFromSupabase();
+      }
+      startCloudSyncPolling();
+    });
+  </script>
+</body>
+</html>

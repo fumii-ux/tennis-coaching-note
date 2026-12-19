@@ -304,6 +304,10 @@
             <span data-i18n="modeAccount">Account</span>
           </button>
         </div>
+        <button id="headerLogOutBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5" title="Log out">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Log Out</span>
+        </button>
       </div>
     </div>
   </header>
@@ -608,7 +612,7 @@
               </div>
               <button id="signOutBtn" type="button" class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 hover:border-rose-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shrink-0">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                <span>Sign Out</span>
+                <span>Log Out</span>
               </button>
             </div>
 
@@ -2359,12 +2363,25 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     }
 
     async function handleGoogleLogout() {
-      if (supaClient) await supaClient.auth.signOut();
+      if (window._cloudSyncInterval) {
+        clearInterval(window._cloudSyncInterval);
+        window._cloudSyncInterval = null;
+      }
+      if (cloudPushTimer) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
+      }
+      if (supaClient) {
+        try { await supaClient.auth.signOut(); } catch (e) {}
+      }
       currentSupaSession = null;
+      lastCloudUpdatedAt = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = getDefaultState();
       syncGoogleConnectionState();
-      saveState();
+      updateAuthGateUI();
       renderAll();
-      showToast('Signed out');
+      showToast('Logged out');
     }
 
     async function fetchRealGoogleCalendarEvents() {
@@ -2694,6 +2711,14 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       const isCoachAccess = Boolean(state.coachLinkLocked);
       const isLoggedIn = Boolean(currentSupaSession && currentSupaSession.user);
 
+      const headerLogOutBtn = document.getElementById('headerLogOutBtn');
+      if (headerLogOutBtn) {
+        if (isLoggedIn && !isCoachAccess) {
+          headerLogOutBtn.classList.remove('hidden');
+        } else {
+          headerLogOutBtn.classList.add('hidden');
+        }
+      }
       if (emailLbl) {
         emailLbl.textContent = isLoggedIn
           ? (currentSupaSession.user.email || 'Signed-in Player')
@@ -2842,7 +2867,12 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
     if (signOutBtnEl) {
       signOutBtnEl.addEventListener('click', async () => {
         await handleGoogleLogout();
-        updateAuthGateUI();
+      });
+    }
+    const headerLogOutBtnEl = document.getElementById('headerLogOutBtn');
+    if (headerLogOutBtnEl) {
+      headerLogOutBtnEl.addEventListener('click', async () => {
+        await handleGoogleLogout();
       });
     }
 

@@ -1110,7 +1110,7 @@
         goal: 'Build groundstroke consistency and reliable serve accuracy for 3.5+ match play',
         connections: {
           apple: { connected: false, email: '' },
-          google: { connected: true, email: 'fumika.tei@gmail.com' },
+          google: { connected: false, email: '' },
           outlook: { connected: false, email: '' }
         },
         design: {
@@ -1943,7 +1943,7 @@
       if (connBtn) {
         const key = connBtn.getAttribute('data-toggle-conn');
         if (key === 'google') {
-          if (currentSupaSession && currentSupaSession.user) {
+          if (currentSupaSession && currentSupaSession.provider_token && state.connections.google && state.connections.google.connected) {
             handleGoogleLogout();
           } else {
             handleGoogleLogin();
@@ -2330,7 +2330,7 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
       const calCtrls = document.getElementById('googleCalControls');
       const filterChk = document.getElementById('tennisOnlyFilterChk');
       if (filterChk) filterChk.checked = supaConfig.tennisOnly !== false;
-      if (currentSupaSession && currentSupaSession.user) {
+      if (currentSupaSession && currentSupaSession.user && currentSupaSession.provider_token) {
         state.connections.google = { connected: true, email: currentSupaSession.user.email || '' };
         if (calCtrls) calCtrls.classList.remove('hidden');
       } else {
@@ -2732,14 +2732,34 @@ document.getElementById('sendTestNotifBtn').addEventListener('click', openPushPr
           updateCloudSyncBadge('synced');
           return true;
         } else {
-          // Brand-new account: create a fresh unique coach link token and save their initial notebook
+          // Brand-new account: start with a clean empty notebook and a unique coach link token
+          const metaName = currentSupaSession.user.user_metadata && currentSupaSession.user.user_metadata.full_name;
+          const fallbackName = currentSupaSession.user.email
+            ? currentSupaSession.user.email.split('@')[0]
+            : 'Player';
+          const displayName = (metaName || fallbackName).trim() || 'Player';
+          const initials = displayName
+            .split(/[\s._-]+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part[0].toUpperCase())
+            .join('') || 'PL';
+
           state.coachLinkToken = generateUniqueCoachToken();
-          const student = getPlayerStudent();
-          if (currentSupaSession.user.user_metadata && currentSupaSession.user.user_metadata.full_name) {
-            student.name = currentSupaSession.user.user_metadata.full_name;
-          } else if (currentSupaSession.user.email) {
-            student.name = currentSupaSession.user.email.split('@')[0];
-          }
+          state.goal = '';
+          state.selectedEventId = null;
+          state.selectedCategory = 'All';
+          state.students = [
+            {
+              id: 'fumika',
+              name: displayName,
+              initials: initials.length === 1 ? displayName.slice(0, 2).toUpperCase() : initials,
+              level: 'Set your level',
+              racket: '',
+              events: [],
+              sessions: []
+            }
+          ];
           saveState(true);
           await pushStateToSupabase();
           renderAll();
